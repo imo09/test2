@@ -6,6 +6,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts.StartIntentSenderForResult
+import androidx.camera.compose.CameraXViewfinder
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.DynamicRange
 import androidx.camera.core.SurfaceRequest
@@ -13,6 +14,7 @@ import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.lifecycle.awaitInstance
 import androidx.camera.video.Quality
 import androidx.camera.video.Recorder
+import androidx.camera.viewfinder.core.ImplementationMode
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -41,6 +43,7 @@ import com.nautargo.giano.archivio.Splash
 import com.nautargo.giano.camera.Assetto
 import com.nautargo.giano.camera.CicloProprio
 import com.nautargo.giano.camera.Registratore
+import com.nautargo.giano.camera.Vista
 import com.nautargo.giano.motore.Evento
 import com.nautargo.giano.motore.Parametri
 import com.nautargo.giano.motore.Stato
@@ -152,7 +155,6 @@ private fun InViaggio(attivita: MainActivity, azioni: AzioniViaggio) {
     val servizio by Centrale.servizio.collectAsStateWithLifecycle()
     val adesso = battito()
     val mostra = adesso < v.anteprimaFino && q.stato == Stato.REGISTRA
-    val superficie = servizio?.registratore?.richiesta?.collectAsStateWithLifecycle()?.value
 
     // L'anteprima costa calore: si accende solo quando si guarda.
     LifecycleStartEffect(servizio, mostra) {
@@ -162,7 +164,17 @@ private fun InViaggio(attivita: MainActivity, azioni: AzioniViaggio) {
     val calmo = !mostra && q.stato == Stato.REGISTRA && adesso >= v.momentoFino
     LaunchedEffect(calmo) { attivita.schermo(acceso = true, calmo = calmo) }
     SeguiRotazione(adesso, servizio?.registratore)
-    ViaggioInCorso(q, v, adesso, superficie, azioni)
+    ViaggioInCorso(q, v, adesso, superficie(servizio?.registratore?.strada), riquadro(servizio?.registratore), azioni)
+}
+
+@Composable
+private fun superficie(v: Vista?): SurfaceRequest? = v?.richiesta?.collectAsStateWithLifecycle()?.value
+
+/** L'abitacolo a schermo, se c'è. Non entra nel video della strada. */
+@Composable
+private fun riquadro(r: Registratore?): (@Composable () -> Unit)? = superficie(r?.abitacolo)?.let { s ->
+    // Due superfici esterne sovrapposte si coprono a caso: questa si disegna dentro la schermata.
+    { CameraXViewfinder(s, Modifier.fillMaxSize(), ImplementationMode.EMBEDDED) }
 }
 
 /** L'anteprima deve sapere com'è girato lo schermo: si controlla a ogni battito. */
@@ -178,7 +190,6 @@ private fun ProvaInquadratura(attivita: MainActivity, p: Preferenze, chiudi: () 
     var registratore by remember { mutableStateOf<Registratore?>(null) }
     var fine by remember { mutableStateOf(Long.MAX_VALUE) }
     var errore by remember { mutableStateOf("") }
-    val superficie: SurfaceRequest? = registratore?.richiesta?.collectAsStateWithLifecycle()?.value
     BackHandler(onBack = chiudi)
     LifecycleStartEffect(Unit) {
         val vita = CicloProprio()
@@ -186,7 +197,7 @@ private fun ProvaInquadratura(attivita: MainActivity, p: Preferenze, chiudi: () 
         val lavoro = Centrale.ambito.launch {
             try {
                 try {
-                    r.aggancia(Assetto(p.qualita, p.abitacolo, p.angolo, p.campoAmpio))
+                    r.aggancia(Assetto(p.qualita, p.abitacolo, p.campoAmpio))
                 } catch (e: Exception) {
                     if (!p.abitacolo || e is CancellationException) throw e
                     r.aggancia(Assetto(p.qualita, campoAmpio = p.campoAmpio))
@@ -211,7 +222,7 @@ private fun ProvaInquadratura(attivita: MainActivity, p: Preferenze, chiudi: () 
     LaunchedEffect(adesso >= fine) { if (adesso >= fine) chiudi() }
     LaunchedEffect(Unit) { attivita.schermo(acceso = true, calmo = false) }
     SeguiRotazione(adesso, registratore)
-    Inquadratura(superficie, ((fine - adesso) / 1000).coerceIn(0, 20).toInt(), errore, chiudi)
+    Inquadratura(superficie(registratore?.strada), riquadro(registratore), ((fine - adesso) / 1000).coerceIn(0, 20).toInt(), errore, chiudi)
 }
 
 @Composable

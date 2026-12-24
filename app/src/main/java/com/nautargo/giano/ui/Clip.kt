@@ -82,7 +82,7 @@ object Eliminazioni {
         scadenza = Centrale.ambito.launch {
             delay(Parametri.ANNULLA_MS)
             val via = _attesa.value
-            val rifiutati = via.filter { clip ->
+            val rifiutati = via.flatMap { it.tutte }.filter { clip ->
                 runCatching { Centrale.archivio.elimina(clip) }
                     .onFailure { Registro.scrivi("eliminazione rifiutata: ${it.javaClass.simpleName}") }
                     .isFailure
@@ -126,7 +126,7 @@ fun SchermataClip(
     var aperta by rememberSaveable { mutableStateOf<String?>(null) }
     var daEliminare by remember { mutableStateOf<Clip?>(null) }
     val estesi = remember { mutableStateListOf<LocalDate>() }
-    val tolte = inAttesa.map { it.uri }.toSet()
+    val tolte = inAttesa.flatMap { it.tutte }.map { it.uri }.toSet()
     val elenco = (if (suSalvati) salvati else recenti)?.filter { it.uri !in tolte }
     val giorni = elenco.orEmpty().groupBy { it.istante.toLocalDate() }.toList()
     val oggi = LocalDate.now()
@@ -196,8 +196,9 @@ private fun Riassunto(suSalvati: Boolean, elenco: List<Clip>?, avviso: String) {
                 else "Qui compaiono le ultime ore di guida. Ancora nessun viaggio.",
             )
             else -> {
-                val peso = elenco.sumOf { it.peso }
-                Testo("${elenco.size} video, ${Formati.peso(peso)}", colore = c.testo2)
+                val video = elenco.flatMap { it.tutte }
+                val peso = video.sumOf { it.peso }
+                Testo("${video.size} video, ${Formati.peso(peso)}", colore = c.testo2)
                 if (suSalvati && peso > Parametri.PROMEMORIA_SALVATI) {
                     Testo("I Salvati superano 10 GB. Elimina quelli che non servono più.")
                 }
@@ -225,16 +226,24 @@ private fun RigaClip(v: Clip, aperta: Boolean, apri: () -> Unit, a: AzioniClip, 
                 Testo(ora.format(v.istante), misura = 18.sp, famiglia = Mono)
                 Testo(
                     listOfNotNull(
-                        v.tipo?.nome, dettagli?.durata?.let(Formati::durata), Formati.peso(v.peso),
+                        v.tipo?.nome, "2 video".takeIf { v.altra != null }, "Abitacolo".takeIf { v.abitacolo },
+                        dettagli?.durata?.let(Formati::durata), Formati.peso(v.tutte.sumOf { it.peso }),
                     ).joinToString(" - "),
                     misura = 14.sp, colore = c.testo2,
                 )
             }
         }
+        if (aperta && v.altra != null) v.tutte.forEach { una ->
+            Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Testo(if (una.abitacolo) "Abitacolo" else "Strada", Modifier.weight(1f), peso = FontWeight.Medium)
+                PulsanteTesto("Guarda") { a.guarda(una) }
+                PulsanteTesto("Condividi") { a.condividi(una) }
+            }
+        }
         if (aperta) FlowRow(Modifier.fillMaxWidth().padding(horizontal = 4.dp)) {
-            PulsanteTesto("Guarda") { a.guarda(v) }
+            if (v.altra == null) PulsanteTesto("Guarda") { a.guarda(v) }
             if (v.tipo == null) PulsanteTesto("Salva") { a.salva(v) }
-            PulsanteTesto("Condividi") { a.condividi(v) }
+            if (v.altra == null) PulsanteTesto("Condividi") { a.condividi(v) }
             PulsanteTesto("Elimina", premuto = elimina)
         }
     }
@@ -286,8 +295,7 @@ fun apri(contesto: Context, i: Intent): Boolean = runCatching { contesto.startAc
     .onFailure { Registro.scrivi("apertura non riuscita: ${it.javaClass.simpleName}") }.isSuccess
 
 suspend fun salvaRecente(c: Clip): String {
-    val file = c.file ?: return ""
-    return runCatching { Centrale.archivio.salva(file, TipoMomento.MANUALE) }.fold(
+    return runCatching { c.tutte.forEach { v -> v.file?.let { Centrale.archivio.salva(it, TipoMomento.MANUALE) } } }.fold(
         { "Salvato: ora è fra i Salvati e nella Galleria." },
         {
             Registro.scrivi("Salva non riuscito: $it")

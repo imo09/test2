@@ -166,7 +166,7 @@ private fun ProvaBreve(p: Preferenze) {
         stato = "Registro. Punta il telefono verso la strada."
         ambito.launch {
             stato = runCatching {
-                BancoProve(contesto) {}.breve(Assetto(p.qualita, p.abitacolo, p.angolo, p.campoAmpio))
+                BancoProve(contesto) {}.breve(Assetto(p.qualita, p.abitacolo, p.campoAmpio))
             }.onFailure { Registro.scrivi("prova breve non riuscita: $it") }.fold(
                 { if (guarda(contesto, it)) "Fatto. Se il video si vede, giano è pronto." else "Registrato, ma sul telefono manca un lettore video." },
                 { "La prova non è riuscita. Chiudi le altre app che usano la fotocamera e riprova." },

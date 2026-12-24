@@ -1,5 +1,6 @@
 package com.nautargo.giano.ui
 
+import android.content.res.Configuration
 import android.os.SystemClock
 import androidx.camera.compose.CameraXViewfinder
 import androidx.camera.core.SurfaceRequest
@@ -21,6 +22,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -46,6 +48,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -171,12 +174,14 @@ fun battito(ogniMs: Long = 500): Long {
 }
 
 @Composable
-fun ViaggioInCorso(q: Quadro, v: VistaViaggio, adesso: Long, superficie: SurfaceRequest?, a: AzioniViaggio) {
+fun ViaggioInCorso(
+    q: Quadro, v: VistaViaggio, adesso: Long, superficie: SurfaceRequest?, riquadro: (@Composable () -> Unit)?, a: AzioniViaggio,
+) {
     val pausa = q.stato == Stato.PAUSA
     val calmo = adesso >= v.anteprimaFino && !pausa
     val momento = adesso < v.momentoFino
     if (calmo) SchermoCalmo(q, v, adesso, momento, a.mostra)
-    else Anteprima(superficie) { Comandi(q, v, adesso, momento, pausa, a) }
+    else Anteprima(superficie) { Comandi(q, v, adesso, momento, pausa, riquadro, a) }
 }
 
 @Composable
@@ -195,7 +200,9 @@ private fun Targhetta(contenuto: @Composable () -> Unit) =
     ) { contenuto() }
 
 @Composable
-private fun Comandi(q: Quadro, v: VistaViaggio, adesso: Long, momento: Boolean, pausa: Boolean, a: AzioniViaggio) {
+private fun Comandi(
+    q: Quadro, v: VistaViaggio, adesso: Long, momento: Boolean, pausa: Boolean, riquadro: (@Composable () -> Unit)?, a: AzioniViaggio,
+) {
     val c = LocalColori.current
     Column(Modifier.fillMaxSize().safeDrawingPadding().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Targhetta {
@@ -205,9 +212,7 @@ private fun Comandi(q: Quadro, v: VistaViaggio, adesso: Long, momento: Boolean, 
         }
         if (pausa) Targhetta { Testo("La fotocamera non è disponibile, forse la usa un'altra app. Riprendo appena si libera.", misura = 20.sp) }
         Avvisi(q, v) { Targhetta { Segno(c.problema); Testo(it, misura = 20.sp) } }
-        Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-            if (momento) MomentoSalvato()
-        }
+        Centro(riquadro) { if (momento) MomentoSalvato() }
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             // In verticale "Salva momento" ha una riga sua: è il gesto che conta.
             if (maxWidth < 520.dp) Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -332,17 +337,26 @@ private fun Respiro() {
 // ---------- controllo dell'inquadratura ----------
 
 @Composable
-fun Inquadratura(superficie: SurfaceRequest?, restano: Int, errore: String, chiudi: () -> Unit) =
+fun Inquadratura(superficie: SurfaceRequest?, riquadro: (@Composable () -> Unit)?, restano: Int, errore: String, chiudi: () -> Unit) =
     Anteprima(superficie) {
         Column(Modifier.fillMaxSize().safeDrawingPadding().padding(12.dp)) {
             Targhetta {
                 Testo(errore.ifEmpty { "Non sta registrando" }, misura = 20.sp, peso = FontWeight.SemiBold)
                 if (errore.isEmpty()) Testo("$restano s", misura = 20.sp, famiglia = Mono)
             }
-            Spazio()
+            Centro(riquadro) {}
             PulsanteContorno("Chiudi", Modifier.align(Alignment.CenterHorizontally).widthIn(min = 200.dp), 64.dp, chiudi)
         }
     }
 
+/** Lo spazio fra gli avvisi e i pulsanti: il riquadro sta qui, in alto a destra, e non copre nulla. */
 @Composable
-private fun ColumnScope.Spazio() = Box(Modifier.weight(1f))
+private fun ColumnScope.Centro(riquadro: (@Composable () -> Unit)?, sopra: @Composable () -> Unit) =
+    BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+        val sdraiato = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+        if (riquadro != null) Box(
+            Modifier.align(Alignment.TopEnd).widthIn(max = maxWidth * Parametri.LATO_RIQUADRO)
+                .aspectRatio(if (sdraiato) 16f / 9 else 9f / 16).clip(angoli).border(1.5.dp, LocalColori.current.bordo, angoli),
+        ) { riquadro() }
+        sopra()
+    }

@@ -22,6 +22,7 @@ import com.nautargo.giano.motore.Formati
 import com.nautargo.giano.motore.Parametri
 import com.nautargo.giano.motore.Qualita
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeout
 import java.io.File
@@ -44,7 +45,7 @@ class BancoProve(private val contesto: Context, private val scrivi: (String) -> 
         prova("singola, Normale", Assetto(Qualita.NORMALE))
         prova("singola, Normale, H.264", Assetto(Qualita.NORMALE, h265 = false))
         prova("singola, Alta", Assetto(Qualita.ALTA))
-        if (Registratore.coppia(f) != null) prova("doppia, Normale", Assetto(Qualita.NORMALE, abitacolo = true))
+        if (Registratore.coppia(f) != null) prova("doppia, due file", Assetto(Qualita.NORMALE, abitacolo = true))
         else nota("Doppia camera: il telefono non offre la coppia alle app")
         nota("Prova finita")
     }
@@ -85,37 +86,41 @@ class BancoProve(private val contesto: Context, private val scrivi: (String) -> 
         val vita = CicloProprio()
         val r = Registratore(contesto, vita)
         val file = mutableListOf<File>()
-        var corrente: Recording? = null
+        val aperte = mutableListOf<Recording>()
         try {
             r.aggancia(assetto)
             var fermato: Long? = null
-            var chiusura: CompletableDeferred<Unit>? = null
+            var chiusura = emptyList<CompletableDeferred<Unit>>()
             repeat(quanti) { i ->
-                val partito = CompletableDeferred<Unit>()
-                val chiuso = CompletableDeferred<Unit>()
-                val f = File(cartella, "${nome.filter { it.isLetterOrDigit() }}_$i.mp4")
-                corrente = r.registra(f, 0, audio = false, posizione = null) { e ->
-                    when (e) {
-                        is VideoRecordEvent.Start -> partito.complete(Unit)
-                        is VideoRecordEvent.Finalize ->
-                            if (e.hasError()) IllegalStateException("errore ${e.error}: ${e.cause}").let {
-                                partito.completeExceptionally(it); chiuso.completeExceptionally(it)
-                            } else chiuso.complete(Unit)
+                aperte.clear()
+                val giri = (if (r.doppio) listOf(false, true) else listOf(false)).map { dentro ->
+                    val partito = CompletableDeferred<Unit>()
+                    val chiuso = CompletableDeferred<Unit>()
+                    val f = File(cartella, "${nome.filter { it.isLetterOrDigit() }}_$i${if (dentro) "_abitacolo" else ""}.mp4")
+                    aperte += r.registra(f, 0, audio = false, posizione = null, dentro = dentro) { e ->
+                        when (e) {
+                            is VideoRecordEvent.Start -> partito.complete(Unit)
+                            is VideoRecordEvent.Finalize ->
+                                if (e.hasError()) IllegalStateException("errore ${e.error}: ${e.cause}").let {
+                                    partito.completeExceptionally(it); chiuso.completeExceptionally(it)
+                                } else chiuso.complete(Unit)
+                        }
                     }
+                    file += f
+                    partito to chiuso
                 }
-                withTimeout(Parametri.PROVA_ATTESA_MS) { partito.await() }
+                withTimeout(Parametri.PROVA_ATTESA_MS) { giri.forEach { it.first.await() } }
                 fermato?.let { nota("$nome: stacco ${Formati.decimale((SystemClock.elapsedRealtime() - it) / 1000.0)} s") }
-                chiusura?.await()
+                chiusura.awaitAll()
                 delay(durata)
                 fermato = SystemClock.elapsedRealtime()
-                corrente.stop()
-                chiusura = chiuso
-                file += f
+                aperte.forEach { it.stop() }
+                chiusura = giri.map { it.second }
             }
-            withTimeout(Parametri.PROVA_ATTESA_MS) { chiusura?.await() }
+            withTimeout(Parametri.PROVA_ATTESA_MS) { chiusura.awaitAll() }
             nota("$nome: ${file.joinToString { misura(it) }}")
         } finally {
-            corrente?.stop()
+            aperte.forEach { it.stop() }
             r.sgancia()
             vita.chiudi()
         }

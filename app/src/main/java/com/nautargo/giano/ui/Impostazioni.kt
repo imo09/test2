@@ -33,11 +33,11 @@ import com.nautargo.giano.archivio.ModoAvvio
 import com.nautargo.giano.archivio.Preferenze
 import com.nautargo.giano.archivio.Splash
 import com.nautargo.giano.archivio.Tema
-import com.nautargo.giano.motore.Angolo
 import com.nautargo.giano.motore.Formati
 import com.nautargo.giano.motore.Parametri
 import com.nautargo.giano.motore.Qualita
 import com.nautargo.giano.motore.Sensibilita
+import com.nautargo.giano.motore.Stime
 import com.nautargo.giano.servizio.Bluetooth
 import com.nautargo.giano.servizio.Dispositivo
 import com.nautargo.giano.servizio.Permessi
@@ -73,10 +73,7 @@ fun SchermataImpostazioni(
                 Etichetta("Durata dei file, in minuti", Voce.MINUTI)
                 Scelta(Parametri.DURATE_SEGMENTO_MIN, p.minuti, { "$it" }) { m -> cambia { it.copy(minuti = m) } }
                 if (doti?.doppia == false) Etichetta("Abitacolo: non disponibile su questo telefono", Voce.ABITACOLO)
-                else {
-                    Interruttore("Riprendi anche l'abitacolo", p.abitacolo, Voce.ABITACOLO) { si -> cambia { it.copy(abitacolo = si) } }
-                    if (p.abitacolo) Scelta(Angolo.entries, p.angolo, { it.nome }) { x -> cambia { it.copy(angolo = x) } }
-                }
+                else Interruttore("Riprendi anche l'abitacolo", p.abitacolo, Voce.ABITACOLO) { si -> cambia { it.copy(abitacolo = si) } }
                 if (doti?.ampio == false) Etichetta("Campo ampio: non disponibile su questo telefono", Voce.AMPIO)
                 else Interruttore("Campo ampio", p.campoAmpio, Voce.AMPIO) { si -> cambia { it.copy(campoAmpio = si) } }
                 Interruttore("Microfono", p.microfono && Permessi.microfono(contesto), Voce.MICROFONO) { si ->
@@ -129,8 +126,10 @@ fun SchermataImpostazioni(
 @Composable
 fun SceltaSpazio(p: Preferenze, scegli: (Int) -> Unit) {
     Scelta(Parametri.SPAZI_GB, p.spazioGb, { "$it" }, scegli = scegli)
+    val ore = Formati.decimale(Stime.ore(p.spazioGb * Parametri.GB, p.qualita, p.abitacolo, p.pesi))
     Testo(
-        "A qualità ${p.qualita.nome}: ultime ${Formati.decimale(p.qualita.oreIn(p.spazioGb * Parametri.GB))} ore di guida.",
+        "A qualità ${p.qualita.strada(p.abitacolo).nome}${if (p.abitacolo) ", con l'abitacolo" else ""}: ultime $ore ore di guida. " +
+            if (Stime.misurata(p.qualita, p.abitacolo, p.pesi)) "Calcolate sul peso dei tuoi ultimi video." else "È una stima: si corregge dopo il primo viaggio.",
         misura = 15.sp, colore = LocalColori.current.testo2,
     )
 }

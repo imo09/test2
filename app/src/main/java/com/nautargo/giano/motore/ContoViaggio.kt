@@ -13,6 +13,8 @@ class ContoViaggio(private val inizioMs: Long) {
     private var calore = 0
     private var fineAttesa: Long? = null
     private val stacchi = mutableListOf<Long>()
+    /** Per ogni flusso, byte e millisecondi scritti. */
+    private val scritti = mutableMapOf<String, Pair<Long, Long>>()
 
     /** Il primo fotogramma di un segmento. */
     fun partito(istanteMs: Long) {
@@ -31,6 +33,15 @@ class ContoViaggio(private val inizioMs: Long) {
         if (riuscito) segmenti++ else persi++
         fineAttesa = ultimoFotogrammaMs
     }
+
+    fun pesa(flusso: String, byte: Long, ms: Long) {
+        val (b, m) = scritti[flusso] ?: (0L to 0L)
+        scritti[flusso] = b + byte to m + ms
+    }
+
+    /** Byte al secondo, solo per i flussi registrati abbastanza a lungo. */
+    fun pesi(): Map<String, Int> = scritti.filterValues { it.second >= Parametri.MISURA_PESO_MINIMA_MS }
+        .mapValues { (_, v) -> (v.first * 1000 / v.second).toInt() }
 
     fun interrotto(istanteMs: Long) {
         interruzioni++
@@ -53,6 +64,7 @@ class ContoViaggio(private val inizioMs: Long) {
                 if (stacchi.isEmpty()) "non misurato" else "${Formati.decimale(stacchi.average() / 1000)} s",
         )
         if (stacchi.isNotEmpty()) appendLine("Stacco massimo stimato: ${Formati.decimale(stacchi.max() / 1000.0)} s")
+        pesi().forEach { (flusso, peso) -> appendLine("Peso ${flusso.lowercase()}: ${Formati.decimale(peso / 1e6)} MB/s") }
         appendLine("Picco di accelerazione: ${Formati.decimale(picco.toDouble())} m/s2")
         appendLine("Stato termico massimo: ${nomeCalore(calore)}")
         appendLine("Interruzioni: $interruzioni, senza video per ${Formati.durata(pausaMs)}")

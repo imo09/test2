@@ -45,6 +45,11 @@ object Parametri {
     val SPAZI_GB = listOf(8, 16, 32, 64)
     const val SPAZIO_GB = 16
     const val ANNULLA_MS = 6_000L
+    /** Il riquadro dell'abitacolo a schermo, in parte della larghezza. */
+    const val LATO_RIQUADRO = 0.35f
+    /** Gli encoder superano la portata chiesta: finché non si misura, si conta così. */
+    const val MARGINE_PESO = 1.5
+    const val MISURA_PESO_MINIMA_MS = 30_000L
 
     // Calore: stati termici di Android
     const val CALORE_MODERATO = 2
@@ -53,7 +58,6 @@ object Parametri {
 
     // Aspetto
     const val SPLASH_MS = 1_600L
-    const val LATO_ABITACOLO = 0.25f
 
     // Prove
     const val PROVA_SEGMENTI = 3
@@ -61,7 +65,7 @@ object Parametri {
     const val PROVA_BREVE_MS = 10_000L
     const val PROVA_ATTESA_MS = 30_000L
 
-    const val PAGINA_VERSIONI = "https://github.com/imo09/test2/releases"
+    const val PAGINA_VERSIONI = "https://github.com/imo09/giano/releases"
     const val VERSIONE_FABBRICA = "0.5"
 }
 
@@ -70,8 +74,8 @@ enum class Qualita(val nome: String, val lineeVideo: Int, val bps: Int) {
     NORMALE("Normale", 1080, 8_000_000),
     ALTA("Alta", 2160, 24_000_000);
 
-    /** Ore di video che stanno nello spazio dato, audio escluso. */
-    fun oreIn(spazio: Long): Double = spazio * 8.0 / bps / 3600.0
+    /** Con due fotocamere aperte il telefono non garantisce il 4K. */
+    fun strada(conAbitacolo: Boolean) = if (conAbitacolo && this == ALTA) NORMALE else this
 }
 
 /** Soglie in m/s2, senza la gravità. Valori di partenza, da tarare con la Diagnostica. */
@@ -80,11 +84,4 @@ enum class Sensibilita(val nome: String, val soglia: Float?) {
     BASSA("Bassa", 35f),
     MEDIA("Media", 25f),
     ALTA("Alta", 15f),
-}
-
-enum class Angolo(val nome: String, val destra: Boolean, val basso: Boolean) {
-    ALTO_SINISTRA("Alto sin.", false, false),
-    ALTO_DESTRA("Alto des.", true, false),
-    BASSO_SINISTRA("Basso sin.", false, true),
-    BASSO_DESTRA("Basso des.", true, true),
 }

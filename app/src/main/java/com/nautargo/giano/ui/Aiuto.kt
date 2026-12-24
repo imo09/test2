@@ -37,17 +37,17 @@ enum class Capitolo(
         serve = "Scegliere quanto dettaglio avere e quanto spazio usare.",
         come = "Il viaggio è diviso in file brevi, uno dopo l'altro. Se il telefono si spegne di colpo si perde solo l'ultimo. " +
             "Fra un file e il successivo c'è un piccolo stacco, che trovi misurato nella Diagnostica.",
-        opzioni = "Leggera: 720p, 1,80 GB ogni ora. Normale: 1080p, 3,60 GB ogni ora. Alta: 4K, 10,80 GB ogni ora, scalda di più. " +
+        opzioni = "Leggera: 720p, circa 2,70 GB ogni ora. Normale: 1080p, circa 5,40 GB. Alta: 4K, circa 16,20 GB, scalda di più. " +
             "Il microfono è spento finché non lo accendi: in auto si parla, e spesso non si è soli.",
-        esempio = "A qualità Normale, 16 GB tengono le ultime 4,44 ore di guida.",
+        esempio = "A qualità Normale, 16 GB tengono circa le ultime 2,96 ore. Dopo il primo viaggio il conto usa il peso vero dei tuoi video.",
         attenzione = "Il campo ampio mostra più strada ma rende le targhe più piccole e, di notte, meno leggibili.",
     ),
     DOPPIA(
         titolo = "Doppia camera",
         serve = "Vedere insieme la strada e l'abitacolo.",
-        come = "La strada riempie il video, l'abitacolo sta in un riquadro nell'angolo che scegli. Il risultato è un file solo.",
-        opzioni = "È spenta all'inizio. L'angolo si sceglie prima di partire.",
-        attenzione = "Scalda di più e riprende chi viaggia con te: avvisalo. La qualità Alta non è disponibile. " +
+        come = "Ogni fotocamera scrive il suo file: la strada alla qualità scelta, l'abitacolo a 720p e senza audio. In viaggio l'abitacolo si vede in un riquadro, che nei video non c'è.",
+        opzioni = "È spenta all'inizio. In Clip i due video stanno insieme: si guardano uno alla volta, si salvano e si eliminano in coppia.",
+        attenzione = "Occupa circa metà spazio in più, scalda di più e riprende chi viaggia con te: avvisalo. La qualità Alta non è disponibile. " +
             "Se il telefono non regge le due fotocamere, giano lo dice e continua con la sola strada.",
     ),
     MOMENTI(
@@ -121,7 +121,7 @@ enum class Voce(val titolo: String, val breve: String, val capitolo: Capitolo) {
     AUTO("Le tue auto", "Scegli fra i dispositivi Bluetooth già associati al telefono. Puoi sceglierne più di uno.", Capitolo.AVVIO),
     QUALITA("Qualità", "Più dettaglio occupa più spazio e scalda di più. Normale basta per la dinamica e le targhe vicine.", Capitolo.VIDEO),
     MINUTI("Durata dei file", "Se il telefono si spegne di colpo si perde solo l'ultimo file. Più è breve, meno perdi.", Capitolo.VIDEO),
-    ABITACOLO("Abitacolo", "Riprende anche chi è in auto, in un riquadro nell'angolo. Scalda di più.", Capitolo.DOPPIA),
+    ABITACOLO("Abitacolo", "Riprende anche chi è in auto, in un video a parte. Scalda di più.", Capitolo.DOPPIA),
     AMPIO("Campo ampio", "Mostra più strada, ma le targhe diventano più piccole.", Capitolo.VIDEO),
     MICROFONO("Microfono", "Da spento l'audio non viene registrato. In viaggio si cambia con Volume giù.", Capitolo.VIDEO),
     URTI("Urti", "Un colpo oltre la soglia salva un Momento da solo. Se scatta sulle buche, abbassa la sensibilità.", Capitolo.MOMENTI),

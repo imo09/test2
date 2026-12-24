@@ -89,8 +89,8 @@ class MotoreTest {
         assertEquals("20261224_180509_2.mp4", due)
         val salvato = NomiClip.salvato(due, TipoMomento.URTO)
         assertEquals("giano_20261224_180509_2_urto.mp4", salvato)
-        assertEquals(NomeClip(t, TipoMomento.URTO), NomiClip.leggi(salvato))
-        assertEquals(NomeClip(t, null), NomiClip.leggi(due))
+        assertEquals(NomeClip(t, TipoMomento.URTO, false, "20261224_180509_2"), NomiClip.leggi(salvato))
+        assertEquals(NomeClip(t, null, false, "20261224_180509_2"), NomiClip.leggi(due))
         assertEquals(TipoMomento.MANUALE, NomiClip.leggi("giano_20261224_180509_manuale (1).mp4")?.tipo)
         assertNull(NomiClip.leggi("20261224_180509.mp4.corso"))
         assertNull(NomiClip.leggi("20261399_180509.mp4"))
@@ -98,8 +98,6 @@ class MotoreTest {
     }
 
     @Test fun formati() {
-        assertEquals("2,22", Formati.decimale(Qualita.NORMALE.oreIn(8 * gb)))
-        assertEquals("4,44", Formati.decimale(Qualita.NORMALE.oreIn(16 * gb)))
         assertEquals("0:07", Formati.durata(7_900))
         assertEquals("12:30", Formati.durata(750_000))
         assertEquals("1:02:03", Formati.durata(3_723_000))
@@ -109,6 +107,32 @@ class MotoreTest {
         assertEquals("Oggi", Formati.giorno(oggi, oggi))
         assertEquals("Ieri", Formati.giorno(oggi.minusDays(1), oggi))
         assertEquals("Domenica 20 dicembre 2026", Formati.giorno(oggi.minusDays(4), oggi))
+    }
+
+    @Test fun `le ore seguono il peso vero dei video`() {
+        fun ore(q: Qualita, dentro: Boolean, pesi: Map<String, Int> = emptyMap()) = Formati.decimale(Stime.ore(16 * gb, q, dentro, pesi))
+        assertEquals("2,96", ore(Qualita.NORMALE, false))
+        assertEquals("1,98", ore(Qualita.NORMALE, true))
+        assertEquals("in coppia la strada non va oltre Normale", "1,98", ore(Qualita.ALTA, true))
+        val pesi = mapOf("NORMALE" to 1_466_667)
+        assertEquals("3,03", ore(Qualita.NORMALE, false, pesi))
+        assertTrue(Stime.misurata(Qualita.NORMALE, false, pesi))
+        assertFalse(Stime.misurata(Qualita.NORMALE, true, pesi))
+        val c = ContoViaggio(0)
+        c.pesa("NORMALE", 44_000_000, 30_000); c.pesa("ABITACOLO", 9, 5)
+        assertEquals("i flussi troppo brevi non contano", pesi.keys, c.pesi().keys)
+        assertEquals(1_466_666, c.pesi()["NORMALE"])
+    }
+
+    @Test fun `strada e abitacolo si ritrovano`() {
+        val strada = "20261224_180509_2.mp4"
+        val dentro = NomiClip.abitacolo(strada)
+        assertEquals("20261224_180509_2_abitacolo.mp4", dentro)
+        assertEquals("20261224_180509_abitacolo.mp4.corso", NomiClip.abitacolo("20261224_180509.mp4.corso"))
+        assertEquals("giano_20261224_180509_2_abitacolo_urto.mp4", NomiClip.salvato(dentro, TipoMomento.URTO))
+        val solo = "20261224_190000_abitacolo.mp4"
+        val coppie = NomiClip.abbina(listOf(dentro, "20261224_180509.mp4", strada, solo)) { NomiClip.leggi(it)!! }
+        assertEquals(setOf(strada to dentro, "20261224_180509.mp4" to null, solo to null), coppie.toSet())
     }
 
     @Test fun orientamento() {

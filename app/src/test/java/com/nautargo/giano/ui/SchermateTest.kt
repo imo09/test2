@@ -3,11 +3,15 @@ package com.nautargo.giano.ui
 import android.app.Application
 import android.graphics.Bitmap
 import android.net.Uri
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
@@ -50,18 +54,20 @@ class SchermateTest {
         Uri.parse("content://prova/$tipo/$n"), "$n", t.minusMinutes(n * 7L), tipo, 61_400_000L + n * 1_000_000,
         if (tipo == null) File("/nulla/$n.mp4") else null,
     )
+    private val riquadro: @Composable () -> Unit = { Box(Modifier.fillMaxSize().background(coloriScuri.carta)) }
     private val salvati = listOf(clip(0, TipoMomento.URTO), clip(1, TipoMomento.MANUALE), clip(300, TipoMomento.MANUALE))
-    private val recenti = (0..14).map { clip(it, null) }
+    private val recenti = (0..14).map { n -> clip(n, null).let { if (n > 0) it else it.copy(altra = clip(99, null).copy(abitacolo = true)) } }
     private val nota = "Telefono caldo: registro in qualità leggera."
 
     private val schermate: Map<String, @Composable () -> Unit> = mapOf(
         "fermo" to { ViaggioFermo(fermo, true, "", AzioniViaggio()) },
         "fermo_messaggio" to { ViaggioFermo(fermo.copy(auto = listOf("A")), true, "Telefono troppo caldo. Registrazione chiusa e salvata.", AzioniViaggio()) },
-        "corso" to { ViaggioInCorso(inViaggio, VistaViaggio(0, 30_000, 0), 12_000, null, AzioniViaggio()) },
-        "corso_avvisi" to { ViaggioInCorso(inViaggio.copy(inCarica = false), VistaViaggio(0, 9_000_000, 9_000_000, true, nota), 4_000_000, null, AzioniViaggio()) },
-        "pausa" to { ViaggioInCorso(inViaggio.copy(stato = Stato.PAUSA), VistaViaggio(0, 0), 65_000, null, AzioniViaggio()) },
-        "calmo" to { ViaggioInCorso(inViaggio, VistaViaggio(0, 0), 754_000, null, AzioniViaggio()) },
-        "calmo_momento" to { ViaggioInCorso(inViaggio.copy(inCarica = false), VistaViaggio(0, 0, 900_000), 754_000, null, AzioniViaggio()) },
+        "corso" to { ViaggioInCorso(inViaggio, VistaViaggio(0, 30_000, 0), 12_000, null, null, AzioniViaggio()) },
+        "corso_avvisi" to { ViaggioInCorso(inViaggio.copy(inCarica = false), VistaViaggio(0, 9_000_000, 9_000_000, true, nota), 4_000_000, null, null, AzioniViaggio()) },
+        "corso_doppia" to { ViaggioInCorso(inViaggio, VistaViaggio(0, 30_000, 30_000), 12_000, null, riquadro, AzioniViaggio()) },
+        "pausa" to { ViaggioInCorso(inViaggio.copy(stato = Stato.PAUSA), VistaViaggio(0, 0), 65_000, null, null, AzioniViaggio()) },
+        "calmo" to { ViaggioInCorso(inViaggio, VistaViaggio(0, 0), 754_000, null, null, AzioniViaggio()) },
+        "calmo_momento" to { ViaggioInCorso(inViaggio.copy(inCarica = false), VistaViaggio(0, 0, 900_000), 754_000, null, null, AzioniViaggio()) },
         "clip" to { SchermataClip(salvati, recenti, emptyList(), "", AzioniClip(concediVideo = {})) },
         "clip_vuota" to { SchermataClip(emptyList(), emptyList(), emptyList(), "", AzioniClip()) },
         "clip_annulla" to { SchermataClip(salvati, recenti, salvati.take(1), "", AzioniClip()) },
@@ -71,7 +77,7 @@ class SchermateTest {
         "avvio" to { AvvioGuidato(Preferenze(), {}, {}) },
         "prove" to { SchermataProve("Durata: 12:30\nSegmenti salvati: 13", {}, {}) },
         "splash" to { SchermataSplash(true) {} },
-        "inquadratura" to { Inquadratura(null, 14, "", {}) },
+        "inquadratura" to { Inquadratura(null, null, 14, "", {}) },
     )
 
     private fun giro(qualificatori: String) {

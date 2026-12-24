@@ -45,7 +45,7 @@
 17. **B22 e B23, backup**: i Salvati stanno già nella Galleria.
 18. **B27, B29, B30, B33**: non si applicano a un'app nativa.
 
-## Punti aperti, con l'opzione (a) già adottata
+## Punti aperti alla 0.1, con l'opzione (a) già adottata
 
 19. **Abitacolo** spento all'avvio, **microfono** spento all'avvio, limite del nastro solo in **spazio**, segno **Verderame**, **Volume giù** per il microfono.
 20. **Repository**: il codice sta in `test2`, che è pubblica. Il documento prevede `giano`, privata.

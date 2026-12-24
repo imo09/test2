@@ -13,7 +13,9 @@ Prima di tutte, la prova breve: "Registra", aspetta due minuti, "Salva momento",
 
 ## Da guardare con attenzione
 
-- Il riquadro dell'abitacolo sta nell'angolo scelto? La posizione non è stata provata su un telefono.
+- Con "Riprendi anche l'abitacolo" acceso, in Clip ci sono due video per ogni minuto, "Strada" e "Abitacolo"? Partono e finiscono insieme?
+- Il riquadro dell'abitacolo si vede bene, in alto a destra, sia in verticale sia in orizzontale?
+- Girando il telefono mentre registra, l'anteprima resta con le proporzioni giuste? Prova una volta con due fotocamere e una con la sola strada.
 - Il video è dritto in orizzontale, da tutti e due i lati?
 - Quando l'anteprima ricompare con un tocco, il video registrato ha un'interruzione?
 - Una buca salva un Momento? Annota il "Picco di accelerazione".
@@ -32,9 +34,11 @@ Tre righe per prova: cosa funziona, cosa no, decisione.
 
 ### Prova 1 - Fotocamere
 
-- Funziona:
-- Non funziona:
-- Decisione:
+Versione 0.1.0 su Galaxy S24, 24/12/2026.
+
+- Funziona: le due fotocamere insieme, in un solo file; il video esce bene anche girando il telefono.
+- Non funziona: il riquadro dell'abitacolo è piccolo e coperto dai pulsanti; l'anteprima si deforma girando il telefono; il peso è circa 44 MB ogni 30 secondi, cioè 1,47 MB al secondo, contro 1,00 previsto.
+- Decisione: due file separati, riquadro solo a schermo in alto a destra, ore calcolate sul peso vero. Da riprovare con la 0.2.0.
 
 ### Prova 2 - Avvio automatico
 

@@ -10,7 +10,6 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
-import com.nautargo.giano.motore.Angolo
 import com.nautargo.giano.motore.Parametri
 import com.nautargo.giano.motore.Qualita
 import com.nautargo.giano.motore.Sensibilita
@@ -31,7 +30,6 @@ data class Preferenze(
     val qualita: Qualita = Qualita.NORMALE,
     val minuti: Int = Parametri.DURATA_SEGMENTO_MIN,
     val abitacolo: Boolean = false,
-    val angolo: Angolo = Angolo.BASSO_DESTRA,
     val campoAmpio: Boolean = false,
     val microfono: Boolean = false,
     val suono: Boolean = true,
@@ -46,6 +44,8 @@ data class Preferenze(
     /** Una frase da mostrare alla prossima apertura, finché non la si legge. */
     val messaggio: String = "",
     val diagnostica: String = "",
+    /** Byte al secondo misurati nell'ultimo viaggio, per ogni flusso. */
+    val pesi: Map<String, Int> = emptyMap(),
 )
 
 private val Context.dati by preferencesDataStore(
@@ -68,7 +68,6 @@ class ArchivioPreferenze(private val contesto: Context) {
             p[QUALITA] = n.qualita.name
             p[MINUTI] = n.minuti
             p[ABITACOLO] = n.abitacolo
-            p[ANGOLO] = n.angolo.name
             p[AMPIO] = n.campoAmpio
             p[MICROFONO] = n.microfono
             p[SUONO] = n.suono
@@ -82,6 +81,7 @@ class ArchivioPreferenze(private val contesto: Context) {
             p[CONSIGLIO] = n.consiglioDato
             p[MESSAGGIO] = n.messaggio
             p[DIAGNOSTICA] = n.diagnostica
+            p[PESI] = n.pesi.map { (k, v) -> "$k=$v" }.toSet()
         }
     }
 
@@ -95,7 +95,6 @@ class ArchivioPreferenze(private val contesto: Context) {
             qualita = scelta(p[QUALITA], base.qualita),
             minuti = p[MINUTI] ?: base.minuti,
             abitacolo = p[ABITACOLO] ?: base.abitacolo,
-            angolo = scelta(p[ANGOLO], base.angolo),
             campoAmpio = p[AMPIO] ?: base.campoAmpio,
             microfono = p[MICROFONO] ?: base.microfono,
             suono = p[SUONO] ?: base.suono,
@@ -109,6 +108,9 @@ class ArchivioPreferenze(private val contesto: Context) {
             consiglioDato = p[CONSIGLIO] ?: base.consiglioDato,
             messaggio = p[MESSAGGIO] ?: base.messaggio,
             diagnostica = p[DIAGNOSTICA] ?: base.diagnostica,
+            pesi = p[PESI].orEmpty().mapNotNull { r ->
+                r.substringAfter('=').toIntOrNull()?.takeIf { it > 0 }?.let { r.substringBefore('=') to it }
+            }.toMap(),
         )
     }
 
@@ -123,7 +125,6 @@ class ArchivioPreferenze(private val contesto: Context) {
         val QUALITA = stringPreferencesKey("qualita")
         val MINUTI = intPreferencesKey("minuti")
         val ABITACOLO = booleanPreferencesKey("abitacolo")
-        val ANGOLO = stringPreferencesKey("angolo")
         val AMPIO = booleanPreferencesKey("campo_ampio")
         val MICROFONO = booleanPreferencesKey("microfono")
         val SUONO = booleanPreferencesKey("suono")
@@ -137,5 +138,6 @@ class ArchivioPreferenze(private val contesto: Context) {
         val CONSIGLIO = booleanPreferencesKey("consiglio_dato")
         val MESSAGGIO = stringPreferencesKey("messaggio")
         val DIAGNOSTICA = stringPreferencesKey("diagnostica")
+        val PESI = stringSetPreferencesKey("pesi")
     }
 }

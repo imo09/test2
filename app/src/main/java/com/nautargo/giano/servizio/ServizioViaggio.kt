@@ -40,6 +40,7 @@ import com.nautargo.giano.motore.Qualita
 import com.nautargo.giano.motore.RegolaMomento
 import com.nautargo.giano.motore.RilevatoreUrti
 import com.nautargo.giano.motore.Stato
+import com.nautargo.giano.motore.Stime
 import com.nautargo.giano.motore.TipoMomento
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineStart
@@ -54,8 +55,11 @@ import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 import kotlin.math.sqrt
 
-/** Un file in scrittura, o appena chiuso. */
-private class Segmento(val file: File, val audio: Boolean, val chiesto: Long) {
+/** Un file in scrittura, o appena chiuso. Quello della strada porta con sé quello dell'abitacolo. */
+private class Segmento(val file: File, val audio: Boolean, val chiesto: Long, val flusso: String) {
+    var abitacolo: Segmento? = null
+    val dentro get() = flusso == Stime.ABITACOLO
+    val tutti get() = listOfNotNull(this, abitacolo)
     lateinit var registrazione: Recording
     var partito: Long? = null
     var battito = chiesto
@@ -71,6 +75,11 @@ private class Segmento(val file: File, val audio: Boolean, val chiesto: Long) {
     val chiusura = CompletableDeferred<Boolean>()
 
     val inizio get() = partito ?: chiesto
+
+    fun muto(adesso: Long) =
+        adesso - battito > if (immagini) Parametri.SILENZIO_MS else Parametri.SILENZIO_PRIMA_IMMAGINE_MS
+
+    suspend fun attendi() = withTimeoutOrNull(Parametri.CHIUSURA_FILE_MS) { tutti.forEach { it.chiusura.await() } }
 }
 
 /** Tiene viva la registrazione: un segmento dopo l'altro, finché il motore non dice basta. */
@@ -175,7 +184,6 @@ class ServizioViaggio : LifecycleService() {
         val base = Assetto(
             qualita = if (leggera) Qualita.LEGGERA else p.qualita,
             abitacolo = p.abitacolo && !leggera,
-            angolo = p.angolo,
             campoAmpio = p.campoAmpio,
         )
         val sola = base.copy(abitacolo = false)
@@ -244,9 +252,21 @@ class ServizioViaggio : LifecycleService() {
 
     private fun nuovoSegmento() {
         val audio = Centrale.vista.value.microfono && Permessi.microfono(this)
-        val s = Segmento(Centrale.archivio.nuovoSegmento(), audio, adesso)
+        val archivio = Centrale.archivio
+        val a = assetti.first()
+        val s = Segmento(archivio.nuovoSegmento(), audio, adesso, a.qualita.strada(a.abitacolo).name)
         s.registrazione = registratore.registra(s.file, quarti, audio, posizione) { evento(s, it) }
         segmento = s
+        if (registratore.doppio) {
+            val d = Segmento(archivio.abitacoloDi(s.file), false, adesso, Stime.ABITACOLO)
+            try {
+                d.registrazione = registratore.registra(d.file, quarti, false, posizione, dentro = true) { evento(d, it) }
+                s.abitacolo = d
+            } catch (e: Exception) {
+                Registro.scrivi("abitacolo rifiutato: $e")
+                ripiega()
+            }
+        }
     }
 
     private fun evento(s: Segmento, e: VideoRecordEvent) {
@@ -254,6 +274,7 @@ class ServizioViaggio : LifecycleService() {
             is VideoRecordEvent.Start -> {
                 s.partito = adesso
                 s.battito = adesso
+                if (s.dentro) return
                 conto.partito(adesso)
                 attesaRipresa = Parametri.RIPRESA_MIN_MS
                 if (ultimo == null) Registro.scrivi("primo segmento partito dopo ${adesso - Centrale.vista.value.inizio} ms")
@@ -277,12 +298,14 @@ class ServizioViaggio : LifecycleService() {
             VideoRecordEvent.Finalize.ERROR_DURATION_LIMIT_REACHED,
         )
         val imprevisto = segmento === s
-        conto.chiuso(buono, if (chiude || imprevisto) null else s.fermato)
-        if (e.hasError()) Registro.scrivi("segmento chiuso con errore ${e.error}: ${e.cause}")
+        if (!s.dentro) conto.chiuso(buono, if (chiude || imprevisto) null else s.fermato)
+        if (buono) conto.pesa(s.flusso, s.file.length(), e.recordingStats.recordedDurationNanos / 1_000_000)
+        if (e.hasError()) Registro.scrivi("segmento ${s.flusso.lowercase()} chiuso con errore ${e.error}: ${e.cause}")
         // L'ambito è quello del processo: il file si sistema anche se il servizio finisce.
         Centrale.ambito.launch(start = CoroutineStart.UNDISPATCHED) { sistema(s, buono) }
         if (imprevisto) {
             segmento = null
+            s.abitacolo?.registrazione?.stop()
             if (e.error == VideoRecordEvent.Finalize.ERROR_INSUFFICIENT_STORAGE) Centrale.invia(Evento.SpazioFinito)
             else guasto("chiusura imprevista ${e.error}", s)
         }
@@ -290,17 +313,18 @@ class ServizioViaggio : LifecycleService() {
 
     private suspend fun sistema(s: Segmento, buono: Boolean) {
         val archivio = Centrale.archivio
+        val cosa = if (s.dentro) "Un minuto di video dell'abitacolo" else "Un minuto di video"
         try {
             if (buono) {
                 s.pronto = archivio.chiudi(s.file)
                 s.tipo?.let { salva(s, it) }
             } else {
                 archivio.butta(s.file)
-                if (s.partito != null) segnala("Un minuto di video non si è salvato.")
+                if (s.partito != null) segnala("$cosa non si è salvato.")
             }
         } catch (e: Exception) {
             Registro.scrivi("segmento non sistemato: $e")
-            segnala("Un minuto di video non si è salvato: controlla lo spazio sul telefono.")
+            segnala("$cosa non si è salvato: controlla lo spazio sul telefono.")
         } finally {
             s.chiusura.complete(buono)
         }
@@ -328,7 +352,7 @@ class ServizioViaggio : LifecycleService() {
         val s = segmento ?: return
         ferma(s)
         if (daRiagganciare) {
-            withTimeoutOrNull(Parametri.CHIUSURA_FILE_MS) { s.chiusura.await() }
+            s.attendi()
             if (staRegistrando()) agganciaERegistra()
             return
         }
@@ -344,7 +368,7 @@ class ServizioViaggio : LifecycleService() {
         ultimo = s
         s.fermato = adesso
         regola.segmentoChiuso()
-        s.registrazione.stop()
+        s.tutti.forEach { it.registrazione.stop() }
     }
 
     /** Ogni quarto di secondo: è ora di cambiare segmento? La fotocamera scrive ancora? */
@@ -354,12 +378,16 @@ class ServizioViaggio : LifecycleService() {
             if (turno.isLocked || !staRegistrando()) continue
             conto.calore(Centrale.quadro.value.calore)
             val s = segmento ?: continue
-            val limite = if (!s.immagini) Parametri.SILENZIO_PRIMA_IMMAGINE_MS else Parametri.SILENZIO_MS
             val cambiaAudio = s.audio != (Centrale.vista.value.microfono && Permessi.microfono(this))
             when {
-                adesso - s.battito > limite -> {
+                s.muto(adesso) -> {
                     ferma(s)
                     guasto("la fotocamera non manda immagini", s)
+                }
+                // Tace solo l'abitacolo: la strada continua. Se tacciono tutte e due ci pensa il caso sopra.
+                !daRiagganciare && s.abitacolo?.muto(adesso) == true && adesso - s.battito < Parametri.SILENZIO_MS / 2 -> {
+                    Registro.scrivi("la fotocamera interna non manda immagini")
+                    ripiega()
                 }
                 adesso >= regola.fineSegmento(s.inizio) || (!regola.inCorso && (cambiaAudio || daRiagganciare)) ->
                     turno.withLock { if (staRegistrando()) cambiaSegmento() }
@@ -405,7 +433,7 @@ class ServizioViaggio : LifecycleService() {
         aggiornaNotifica()
         lifecycleScope.launch {
             turno.withLock {
-                segmento?.let { ferma(it); withTimeoutOrNull(Parametri.CHIUSURA_FILE_MS) { it.chiusura.await() } }
+                segmento?.let { ferma(it); it.attendi() }
                 registratore.sgancia()
             }
             aspettaFotocamera()
@@ -455,14 +483,16 @@ class ServizioViaggio : LifecycleService() {
         val prima = ultimo
         if (s != null) {
             regola.comanda(adesso)
-            if (s.tipo == null) s.tipo = tipo
+            s.tutti.forEach { if (it.tipo == null) it.tipo = tipo }
         }
         val conPrima = prima != null && prima.tipo == null &&
             RegolaMomento.contiguo(prima.fine.takeIf { it > 0 } ?: adesso, s?.inizio ?: adesso)
         if (conPrima) {
-            prima.tipo = tipo
-            // Se si sta ancora chiudendo ci pensa sistema().
-            if (prima.pronto != null) Centrale.ambito.launch { salva(prima, tipo) }
+            prima.tutti.forEach {
+                it.tipo = tipo
+                // Se si sta ancora chiudendo ci pensa sistema().
+                if (it.pronto != null) Centrale.ambito.launch { salva(it, tipo) }
+            }
         }
         if (s == null && prima?.tipo == null && !conPrima) {
             segnala("Nessun video da salvare: la registrazione è in pausa.")
@@ -512,7 +542,7 @@ class ServizioViaggio : LifecycleService() {
                 val s = segmento
                 if (s != null) {
                     ferma(s)
-                    withTimeoutOrNull(Parametri.CHIUSURA_FILE_MS) { s.chiusura.await() }
+                    s.attendi()
                 }
                 registratore.sgancia()
             }
@@ -527,7 +557,7 @@ class ServizioViaggio : LifecycleService() {
                 }
                 val testo = conto.testo(adesso, rilevatore.picco, motivo.name.lowercase().replace('_', ' '))
                 Registro.scrivi("viaggio chiuso\n$testo")
-                Centrale.preferenze.cambia { it.copy(diagnostica = testo) }
+                Centrale.preferenze.cambia { it.copy(diagnostica = testo, pesi = it.pesi + conto.pesi()) }
             }
             ServiceCompat.stopForeground(this@ServizioViaggio, ServiceCompat.STOP_FOREGROUND_REMOVE)
             stopSelf()

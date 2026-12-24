@@ -31,7 +31,13 @@ data class Clip(
     val tipo: TipoMomento?,
     val peso: Long,
     val file: File? = null,
-)
+    /** Vero se riprende chi è in auto. */
+    val abitacolo: Boolean = false,
+    /** Il video dell'abitacolo dello stesso minuto. */
+    val altra: Clip? = null,
+) {
+    val tutte get() = listOfNotNull(this, altra)
+}
 
 /** I file dei Recenti e i Momenti nella Galleria. Le operazioni passano una alla volta. */
 class Archivio(private val contesto: Context) {
@@ -54,6 +60,8 @@ class Archivio(private val contesto: Context) {
         return File(dove, nome + NomiClip.IN_CORSO)
     }
 
+    fun abitacoloDi(strada: File) = File(strada.parentFile, NomiClip.abitacolo(strada.name))
+
     suspend fun chiudi(inCorso: File): File = modifica {
         val finito = File(inCorso.path.removeSuffix(NomiClip.IN_CORSO))
         if (!inCorso.renameTo(finito)) throw IOException("il segmento non cambia nome")
@@ -70,9 +78,11 @@ class Archivio(private val contesto: Context) {
     /** Falso se, anche cancellando i Recenti, non resta la riserva. */
     suspend fun ruota(spazio: Long): Boolean = modifica {
         val dove = cartella
-        val file = elencoRecenti()
-        val esito = Nastro.ruota(file.map { FileNastro(it.name, it.length(), it.lastModified()) }, spazio, dove.usableSpace)
-        esito.daCancellare.forEach { File(dove, it.nome).delete() }
+        // Strada e abitacolo dello stesso minuto se ne vanno insieme.
+        val coppie = elencoRecenti().groupBy { checkNotNull(NomiClip.leggi(it.name)).coppia }
+        val file = coppie.map { (nome, f) -> FileNastro(nome, f.sumOf(File::length), f.minOf(File::lastModified)) }
+        val esito = Nastro.ruota(file, spazio, dove.usableSpace)
+        esito.daCancellare.forEach { coppie[it.nome]?.forEach(File::delete) }
         esito.basta
     }
 
@@ -107,8 +117,8 @@ class Archivio(private val contesto: Context) {
     suspend fun recenti(): List<Clip> = withContext(coda) {
         elencoRecenti().mapNotNull { f ->
             val n = NomiClip.leggi(f.name) ?: return@mapNotNull null
-            Clip(uriDi(f), f.name, n.istante, null, f.length(), f)
-        }.sortedByDescending { it.istante }
+            Clip(uriDi(f), f.name, n.istante, null, f.length(), f, n.abitacolo)
+        }.let(::inOrdine)
     }
 
     /** I Momenti. Quelli di un'installazione precedente compaiono solo con l'accesso ai video. */
@@ -123,11 +133,15 @@ class Archivio(private val contesto: Context) {
                 while (c.moveToNext()) {
                     val nome = c.getString(1) ?: continue
                     val n = NomiClip.leggi(nome) ?: continue
-                    add(Clip(ContentUris.withAppendedId(raccolta, c.getLong(0)), nome, n.istante, n.tipo ?: TipoMomento.MANUALE, c.getLong(2)))
+                    add(Clip(ContentUris.withAppendedId(raccolta, c.getLong(0)), nome, n.istante, n.tipo ?: TipoMomento.MANUALE, c.getLong(2), abitacolo = n.abitacolo))
                 }
             }
-        }.sortedByDescending { it.istante }
+        }.let(::inOrdine)
     }
+
+    private fun inOrdine(clip: List<Clip>): List<Clip> =
+        NomiClip.abbina(clip) { checkNotNull(NomiClip.leggi(it.nome)) }
+            .map { (strada, dentro) -> strada.copy(altra = dentro) }.sortedByDescending { it.istante }
 
     /** Vero se la clip non c'è più. Un video di un'altra installazione lancia SecurityException. */
     suspend fun elimina(clip: Clip): Boolean = modifica {
