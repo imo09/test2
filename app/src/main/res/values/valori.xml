@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nome">giano</string>
+    <color name="inchiostro">#0E1D2A</color>
+    <style name="Tema" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/inchiostro</item>
+        <item name="android:windowSplashScreenBackground">@color/inchiostro</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/icona_primo_piano</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">always</item>
+    </style>
+</resources>

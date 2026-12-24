@@ -1,0 +1,48 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      # Senza i due segreti si eseguono solo le prove.
+      CHIAVE: ${{ secrets.GIANO_CHIAVE_BASE64 }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: Prove
+        run: ./gradlew testDebugUnitTest --console=plain
+      - name: APK firmato
+        if: env.CHIAVE != ''
+        env:
+          GIANO_CHIAVE_PASSWORD: ${{ secrets.GIANO_CHIAVE_PASSWORD }}
+          GIANO_CHIAVE_FILE: ${{ runner.temp }}/giano.keystore
+        run: |
+          echo "$CHIAVE" | base64 -d > "$GIANO_CHIAVE_FILE"
+          ./gradlew assembleRelease --console=plain
+          rm "$GIANO_CHIAVE_FILE"
+          mv app/build/outputs/apk/release/app-release.apk giano.apk
+      - uses: actions/upload-artifact@v4
+        if: env.CHIAVE != ''
+        with:
+          name: giano
+          path: giano.apk
+      - name: Release
+        if: env.CHIAVE != '' && startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" giano.apk --title "giano $GITHUB_REF_NAME" --generate-notes
