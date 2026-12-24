@@ -25,7 +25,7 @@
 ## Punti aperti
 
 12. **Anteprima con la sola strada**: da verificare se si deforma girando il telefono. Con due fotocamere succedeva nella 0.1.0.
-13. **Repository**: "Cerca una versione nuova" punta a `imo09/giano`, da creare. Il workflow non è ancora stato eseguito su GitHub.
+13. **Repository**: da questa versione il codice sta in `imo09/giano`, privata. Ogni etichetta `v...` pubblica lì l'APK firmato. `imo09/test2` resta come copia della partenza.
 14. Restano aperti i punti da 19 a 22 della 0.1.
 
 ## Scelte orizzontali
