@@ -1,0 +1,255 @@
+/* STILE: caratteri, temi, componenti. Ogni colore è una variabile a ruolo, definita solo nei due blocchi dei temi (fa eccezione il velo dietro il foglio, nero trasparente). */
+
+/* ---------- caratteri (Buona prassi B17): la build li incorpora nella pagina, niente arriva dalla rete ----------
+   Epilogue siede alto nella sua riga: le due misure lo riportano al centro di pulsanti e caselle. */
+@font-face { font-family: "Epilogue"; font-weight: 400; font-display: swap; src: url(font/Epilogue-400.woff2) format("woff2"); ascent-override: 92%; descent-override: 26%; line-gap-override: 0%; }
+@font-face { font-family: "Epilogue"; font-weight: 600; font-display: swap; src: url(font/Epilogue-600.woff2) format("woff2"); ascent-override: 92%; descent-override: 26%; line-gap-override: 0%; }
+@font-face { font-family: "Epilogue"; font-weight: 800; font-display: swap; src: url(font/Epilogue-800.woff2) format("woff2"); ascent-override: 92%; descent-override: 26%; line-gap-override: 0%; }
+
+/* ---------- temi (Regola R6): gli stessi ruoli nei due temi, cambia solo il valore. Bianco, nero e un rosso solo, per ciò che è sbagliato ----------
+   fondo, carta, rialzo: i tre piani, dal più basso al più alto. Qui hanno lo stesso colore: li separano le righe, non le tinte
+   testo, testo-2: testo principale e secondario
+   linea: separatori decorativi (nessuna soglia di contrasto)
+   contorno: bordi e segni dei controlli (almeno 3,00 sui tre piani)
+   accento, su-accento: campitura dei controlli scelti e del pulsante principale, e il testo che ci sta sopra
+   accento-testo: l'accento quando serve per scrivere o per un contorno (almeno 4,50 sui tre piani)
+   ok, no: positivo e negativo, sempre accanto a una parola
+   fig-...: arti, busto, contorno del busto e attrezzi della figura animata. Non seguono gli ambienti
+   Gli ambienti (19-stile-ambienti.css) cambiano solo i tre ruoli dell'accento, dentro la loro scheda.
+   Le coppie controllate sono dichiarate in prove/contrasti.test.mjs: chi cambia un colore rifà la prova. */
+:root {
+  --fondo: #FFFFFF;
+  --carta: #FFFFFF;
+  --rialzo: #FFFFFF;
+  --testo: #000000;
+  --testo-2: #595959;
+  --linea: #CFCFCF;
+  --contorno: #6E6E6E;
+  --accento: #000000;
+  --su-accento: #FFFFFF;
+  --accento-testo: #000000;
+  --ok: #000000;
+  --no: #C8102E;
+  --fig-arto: #000000;
+  --fig-busto: #FFFFFF;
+  --fig-bordo: #000000;
+  --fig-attrezzo: #000000;
+  color-scheme: light;
+}
+:root[data-tema="scuro"] {
+  --fondo: #000000;
+  --carta: #000000;
+  --rialzo: #000000;
+  --testo: #FFFFFF;
+  --testo-2: #B3B3B3;
+  --linea: #3A3A3A;
+  --contorno: #8C8C8C;
+  --accento: #FFFFFF;
+  --su-accento: #000000;
+  --accento-testo: #FFFFFF;
+  --ok: #FFFFFF;
+  --no: #FF6B78;
+  --fig-arto: #FFFFFF;
+  --fig-busto: #000000;
+  --fig-bordo: #FFFFFF;
+  --fig-attrezzo: #FFFFFF;
+  color-scheme: dark;
+}
+
+/* ---------- forma: spigoli vivi, righe da 2 px, nessuna ombra. Tondi solo i segni che sono un punto: il fatto, il pallino, la tappa ---------- */
+html { --spessore: 2px; --carattere: "Epilogue", "Helvetica Neue", Arial, sans-serif; --titoli: var(--carattere); --peso-titoli: 800; }
+
+/* ---------- base: i caratteri sono in rem, così seguono la dimensione di base scelta nel telefono o nel browser ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--fondo); color: var(--testo); font: 1rem/1.4 var(--carattere); font-variant-numeric: lining-nums tabular-nums; overflow-wrap: anywhere; -webkit-tap-highlight-color: transparent; }
+h1, h2, h3, p, ul { margin: 0; padding: 0; }
+h1, h2, h3, .risposta, .sezione-titolo { font-family: var(--titoli); font-weight: var(--peso-titoli); }
+h1, h2, h3 { overflow-wrap: break-word; }   /* un titolo si spezza solo fra le parole, finché può */
+button, input { font: inherit; font-variant-numeric: inherit; color: inherit; }
+button, summary, a { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accento-testo); outline-offset: 2px; }
+.mono { font-weight: 600; font-size: .875rem; }
+.nome-app { font: 800 1.375rem/1.2 var(--carattere); letter-spacing: -.03em; }
+.marchio { flex: none; fill: currentColor; }
+.tenue { color: var(--testo-2); font-size: .875rem; }
+.ic { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: square; stroke-linejoin: miter; flex: none; }
+.btn > .ic, .con-segno > .ic, .sezione > summary > .ic, .segmenti .ic { width: 20px; height: 20px; }   /* accanto a una parola l'icona è più piccola */
+.senza-codice { padding: 24px 16px; text-align: center; }
+
+/* ---------- barra in alto, fissa (Regola R3): nome a sinistra, ingranaggio a destra ---------- */
+.testata { position: sticky; top: 0; z-index: 5; background: var(--fondo); border-bottom: var(--spessore) solid var(--testo); padding-top: env(safe-area-inset-top, 0px); }
+.barra { display: flex; align-items: center; min-height: 56px; max-width: 672px; margin: 0 auto; padding: 0 6px; }
+#titolo { flex: 1; min-width: 0; margin-left: 10px; font-size: 1.125rem; line-height: 1.2; }
+#marchio { width: 30px; height: 30px; margin: 0 -2px 0 10px; }
+#titolo.nome-app { font-size: 1.375rem; }
+#indietro:not([hidden]) + #titolo { margin-left: 2px; }
+.bi { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border: 0; background: none; color: var(--testo); }
+
+#ingranaggio { position: relative; }
+#ingranaggio.da-copiare::after { content: ""; position: absolute; right: 8px; top: 8px; width: 10px; height: 10px; border: 1px solid var(--fondo); border-radius: 50%; background: var(--accento-testo); }   /* promemoria della copia (B23): lo dice anche l'etichetta */
+
+/* ---------- striscia fissa sotto la barra (Regola R10): ciò che non deve sparire da solo ---------- */
+#striscia:empty { display: none; }
+#striscia { max-width: 672px; margin: 0 auto; padding: 4px 16px 6px 12px; border-left: 4px solid var(--no); background: var(--carta); display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; }
+#striscia p { flex: 1 1 200px; padding: 6px 0; }
+#striscia .azioni { align-items: center; padding-bottom: 4px; }
+.azioni { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* ---------- pagina (Regola R8): una colonna, larga al massimo 672 px anche su schermo largo ---------- */
+#vista { max-width: 672px; margin: 0 auto; padding: 12px 16px calc(24px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 12px; }
+body:has(.avviso) #vista { padding-bottom: calc(128px + env(safe-area-inset-bottom, 0px)); }   /* posto per due avvisi in basso, solo quando ci sono */
+#vista > * { min-width: 0; }
+/* una scheda non è una scatola: è una riga nera a tutta larghezza, e sotto ciò che le appartiene */
+.scheda { margin-inline: -16px; background: var(--carta); border-top: var(--spessore) solid var(--testo); }
+#vista > .scheda:first-child { border-top: 0; }
+.sezione + .sezione { margin-top: -12px; }
+.blocco { padding: 12px 16px; display: grid; gap: 4px; }
+
+/* ---------- sezione chiudibile, con il riassunto nella testata (schede S20, B9) ---------- */
+.sezione { scroll-margin-top: 64px; }
+.sezione > summary { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 4px 12px 4px 16px; list-style: none; }
+.sezione > summary::-webkit-details-marker { display: none; }
+.sezione-titolo { min-width: 0; }
+.sezione-riassunto { color: var(--testo-2); font-size: .875rem; }
+.sezione > summary > .ic { color: var(--testo-2); }
+.sezione > summary > .ic:last-child { width: 24px; height: 24px; transition: transform .15s; }
+.sezione[open] > summary > .ic:last-child { transform: rotate(180deg); }
+.sezione-corpo { padding: 8px 16px 16px; display: grid; gap: 8px; border-top: 1px solid var(--linea); }
+.sezione-corpo > * { min-width: 0; }
+.sezione-corpo > .btn { justify-self: start; }   /* i pulsanti secondari sono larghi quanto il loro testo */
+
+/* ---------- controlli: bersagli di almeno 44 px ---------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex-shrink: 0; min-height: 44px; min-width: 44px; max-width: 100%; padding: 4px 16px; border: var(--spessore) solid var(--contorno); background: var(--rialzo); color: var(--testo); font-weight: 600; text-decoration: none; overflow-wrap: break-word; }
+.btn.principale { background: var(--accento); color: var(--su-accento); border-color: var(--accento-testo); }   /* pulsante principale pieno (B15) */
+.btn.piatto { padding: 0; border-color: transparent; background: none; color: var(--accento-testo); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }   /* senza colore a distinguerlo, lo dice la riga sotto */
+.btn:active, .bi:active, .i:active, .segmenti button:active { transform: translateY(1px); }   /* un cenno al tocco, senza toccare i colori */
+.casella { width: 100%; min-height: 44px; padding: 0 12px; border: var(--spessore) solid var(--contorno); background: var(--rialzo); color: var(--testo); }
+.casella::placeholder { color: var(--testo-2); opacity: 1; }   /* un ruolo del tema, non il grigio del browser: così è misurato */
+.casella[aria-invalid="true"] { border-color: var(--no); }
+.errore { color: var(--no); font-size: .875rem; margin-top: 4px; }
+.errore:empty { display: none; }
+
+.campo { display: grid; min-width: 0; }
+.campo-testa { display: flex; align-items: center; min-height: 32px; }
+.campo-testa .i, .marca .i { margin: -6px 0; }   /* il bersaglio resta di 44 px, la riga ne occupa 32 */
+.etichetta { font-weight: 600; }
+.riga { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.cresce, .riga > .segmenti { flex: 1; min-width: 0; }
+/* Nome e valore sulla stessa riga; quando non c'è posto (schermo stretto, testi ingranditi dal telefono) il valore scende sotto, mai sopra.
+   Vale per ogni riga dell'app: chi non usa "due" lascia comunque andare a capo (flex-wrap) e non dà larghezze fisse ai testi. */
+.due { flex: 1 1 0; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 12px; }
+.due > * { min-width: 0; }
+.con-segno { display: flex; align-items: center; gap: 8px; }
+
+/* scelte brevi su una riga (S37): un gruppo di pulsanti, quello scelto è pieno */
+.segmenti { display: flex; flex-wrap: wrap; gap: 0; padding: 0; border: var(--spessore) solid var(--contorno); background: var(--rialzo); }
+.segmenti button { flex: 1 1 auto; min-width: 44px; min-height: 44px; padding: 0 4px; border: var(--spessore) solid transparent; background: none; font-size: .9375rem; white-space: nowrap; }
+.segmenti .con-icona { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.segmenti button[aria-pressed="true"] { background: var(--accento); color: var(--su-accento); border-color: var(--accento-testo); font-weight: 600; }
+
+/* interruttore: la posizione del pallino dice lo stato, il colore lo accompagna */
+.interruttore { position: relative; width: 52px; height: 44px; flex: none; padding: 0; border: 0; background: none; }
+.interruttore::before { content: ""; position: absolute; left: 2px; top: 8px; width: 48px; height: 28px; border: var(--spessore) solid var(--contorno); background: var(--rialzo); }
+.interruttore::after { content: ""; position: absolute; left: 6px; top: 12px; width: 20px; height: 20px; border-radius: 50%; background: var(--contorno); transition: transform .15s; }
+.interruttore[aria-checked="true"]::before { background: var(--accento); border-color: var(--accento-testo); }
+.interruttore[aria-checked="true"]::after { background: var(--su-accento); transform: translateX(20px); }
+
+/* ---------- "i" e riquadro (Regola R4) ---------- */
+.i { display: inline-grid; place-items: center; width: 44px; height: 44px; flex: none; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--testo-2); }
+.i .ic { width: 20px; height: 20px; }
+.i[aria-expanded="true"] .ic { fill: var(--accento); color: var(--su-accento); }   /* la "i" aperta si riconosce */
+[data-aiuti="no"] .i { display: none; }   /* spiegazioni spente (B12): la Guida resta nelle Impostazioni */
+.riquadro { position: fixed; z-index: 8; color: var(--testo); font-size: 1rem; font-weight: 400; line-height: 1.4; text-align: left; white-space: normal; width: min(300px, calc(100vw - 32px)); padding: 14px 16px 4px; display: grid; gap: 4px; background: var(--rialzo); border: var(--spessore) solid var(--testo); }
+.riquadro h3 { font-size: 1rem; }
+.riquadro p { font-size: .9375rem; }
+.riquadro .riquadro-valore { font-weight: 600; }   /* prima il numero di adesso, poi che cosa vuol dire */
+.rimando { display: inline-flex; align-items: center; justify-self: start; min-height: 44px; color: var(--accento-testo); font-weight: 600; text-underline-offset: 3px; }
+
+/* ---------- avviso in basso, unico (scheda S32) ---------- */
+#avvisi { position: fixed; left: 0; right: 0; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 9; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; justify-items: center; padding: 0 12px; pointer-events: none; }   /* la colonna non si allarga oltre lo schermo, anche con un testo lungo */
+.avviso { pointer-events: auto; display: flex; align-items: center; width: min(100%, 440px); min-height: 52px; padding: 2px 4px 2px 16px; background: var(--rialzo); border: var(--spessore) solid var(--testo); font-size: .9375rem; }
+.avviso > span { flex: 1; min-width: 0; margin: 4px 12px 4px 0; line-height: 1.3; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }   /* di norma una riga; con i testi ingranditi al massimo due, poi i puntini */
+.avviso .btn { padding: 0 12px; flex: none; }
+
+/* ---------- foglio: l'unica finestra dell'app (S21). Dal basso su telefono, anche girato (S24): conta pure l'altezza ----------
+   --coperto è l'altezza della tastiera del telefono, quando copre la pagina senza rimpicciolirla (50-interfaccia.js) */
+.finestra { width: 100%; max-width: 672px; max-height: calc(100vh - 32px - var(--coperto, 0px)); max-height: calc(100dvh - 32px - var(--coperto, 0px)); margin: auto auto var(--coperto, 0px); padding: 0; border: var(--spessore) solid var(--testo); border-bottom: 0; background: var(--carta); color: var(--testo); overflow: hidden; }
+.finestra[open] { display: flex; animation: sale .18s ease-out; }
+.finestra::backdrop { background: rgb(0 0 0 / .55); }
+.foglio { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden auto; }   /* se lo schermo è bassissimo scorre tutto, altrimenti solo il corpo */
+.foglio > * { flex: none; }
+.foglio-testa { display: flex; align-items: center; min-height: 52px; padding: 4px 16px; border-bottom: 1px solid var(--linea); }
+.foglio-testa h2:focus { outline: none; }   /* il fuoco parte da qui, ma non è un comando */
+.foglio-testa h2 { min-width: 0; }
+.foglio-chiudi { flex: none; margin-left: 12px; }
+.foglio > .foglio-corpo { flex: 0 1 auto; min-height: 88px; display: grid; grid-auto-rows: max-content; align-content: start; gap: 12px; padding: 16px; overflow: hidden auto; overscroll-behavior: contain; scroll-padding: 12px; }
+.foglio-corpo > * { min-width: 0; }
+.foglio-corpo:last-child { padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+.foglio-fondo { padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--linea); }
+.foglio-fondo > .btn { flex: 1 1 auto; }   /* sul telefono i pulsanti riempiono la riga, a portata di pollice */
+.finestra h2, .recupero h2 { font-size: 1.125rem; }
+@keyframes sale { from { transform: translateY(24px); } }
+@media (min-width: 600px) and (min-height: 480px) {
+  .finestra { width: min(480px, calc(100vw - 32px)); margin: auto; border-bottom: var(--spessore) solid var(--testo); }
+  .foglio-fondo { justify-content: flex-end; }
+  .foglio-fondo > .btn { flex: none; }
+}
+@media (max-width: 599px), (max-height: 479px) { html:has(dialog[open]) { overflow: hidden; } }   /* sotto il foglio la pagina non scorre */
+
+/* ---------- barra in basso (Buona prassi B7): le quattro schermate. Quella aperta ha l'icona in un riquadro pieno e il nome in grassetto ---------- */
+#barra-bassa { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; justify-content: center; padding: 0 max(4px, calc(50% - 336px)) env(safe-area-inset-bottom, 0px); background: var(--fondo); border-top: var(--spessore) solid var(--testo); }
+#barra-bassa a { flex: 1 1 0; min-width: 44px; height: 60px; display: grid; place-content: center; justify-items: center; gap: 2px; color: var(--testo-2); font-size: min(.8125rem, 4.4vw); line-height: 1.2; text-decoration: none; }
+#barra-bassa a:focus-visible { outline-offset: -2px; }
+#barra-bassa .ic { width: 52px; height: 28px; padding: 2px 0; border: var(--spessore) solid transparent; }
+#barra-bassa [aria-current] { color: var(--testo); font-weight: 600; }
+#barra-bassa [aria-current] .ic { background: var(--accento); color: var(--su-accento); border-color: var(--accento-testo); }
+/* dove c'è la barra bassa, la pagina, gli avvisi e lo scorrimento le lasciano il posto */
+html:has(#barra-bassa:not([hidden])) { scroll-padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
+body:has(#barra-bassa:not([hidden])) #vista { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+body:has(#barra-bassa:not([hidden])):has(.avviso) #vista { padding-bottom: calc(188px + env(safe-area-inset-bottom, 0px)); }
+body:has(#barra-bassa:not([hidden])) #avvisi { bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
+
+/* ---------- pezzi delle schermate ---------- */
+.vuoto { padding: 32px 24px; text-align: center; color: var(--testo-2); }
+.marca { display: flex; align-items: center; min-height: 32px; color: var(--testo-2); font-size: .875rem; }
+.risposta { font-size: 1.375rem; line-height: 1.2; letter-spacing: -.01em; }
+.elenco { list-style: none; }
+.elenco li { display: flex; align-items: baseline; gap: 8px; border-bottom: 1px solid var(--linea); }   /* nome e importo sulla stessa linea di base */
+.elenco .cresce { padding: 11px 0; }   /* la stessa aria sopra e sotto, su una riga o su tre */
+.elenco .bi { align-self: center; color: var(--testo-2); }
+.elenco li:last-child { border-bottom: 0; }
+.elenco li { flex-wrap: wrap; justify-content: space-between; }
+.elenco li > .cresce:not(:empty) { flex: 1 1 7.3em; }
+.elenco .importo { margin-top: -10px; padding: 10px 0 11px; }   /* se scende sotto il nome gli resta vicino */
+.modulo { display: grid; gap: 4px; }
+.modulo .btn { margin-top: 12px; }
+.recupero { padding: 20px; display: grid; gap: 12px; }
+
+/* ---------- Guida: i gruppi ---------- */
+.guida-gruppo { margin-top: 8px; font-size: 1rem; }
+
+/* ---------- Impostazioni: versione e firma in fondo (Regole R2, R7) ---------- */
+.piede { display: grid; gap: 2px; justify-items: center; padding: 12px 0; color: var(--testo-2); font-size: .875rem; }
+.piede .btn { margin-top: 12px; }
+.piede b, .avvio-piede b { color: var(--testo); font-weight: 800; }   /* la firma: minuscola e in grassetto */
+
+/* ---------- schermata di avvio (Regola R1) ---------- */
+#avvio { display: none; position: fixed; inset: 0; z-index: 20; flex-direction: column; align-items: center; justify-content: center; gap: 16px; background: var(--fondo); }
+[data-avvio] #avvio { display: flex; }
+[data-avvio="tempo"] body > :not(#avvio), [data-avvio="tocco"] body > :not(#avvio) { visibility: hidden; }   /* sotto, l'app non riceve tocchi né tasti */
+[data-avvio="via"] #avvio { opacity: 0; transition: opacity .16s; }
+#avvio .nome-app { font-size: 2.5rem; animation: compare .5s .6s backwards; }
+.marchio-riga { animation: riga .45s ease-out backwards; }   /* si scrive la riga, poi si mette il punto */
+.marchio-punto { animation: compare .15s .5s backwards; }
+.avvio-entra { display: none; min-height: 44px; padding: 0 16px; border: 0; background: none; color: var(--testo-2); }   /* un invito, non un pulsante: tutto lo schermo risponde */
+[data-avvio="tocco"] .avvio-entra { display: block; }
+.avvio-piede { position: absolute; left: 0; right: 0; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 4px; justify-items: center; color: var(--testo-2); }
+@keyframes riga { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes compare { from { opacity: 0; } }
+
+/* ---------- riduci movimento (Buona prassi B2): con l'opzione di sistema attiva nulla si muove ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

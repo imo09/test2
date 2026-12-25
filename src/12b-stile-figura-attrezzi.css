@@ -1,0 +1,11 @@
+/* FIGURA: gli attrezzi del corredo e il lato lontano (src/26-figura.js). Solo ruoli già definiti in 10-stile.css. */
+.fig-lontano { fill: var(--testo-2); }
+.fig-appoggio.fig-evid, .fig-ruota.fig-evid { fill: var(--no); }
+.fig-corda { stroke: var(--testo-2); stroke-width: 1.6; stroke-linecap: round; }
+.fig-barra-no { stroke: var(--no); }
+.fig-sagoma { fill: none; stroke: var(--contorno); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.fig-perno { fill: var(--carta); stroke: var(--contorno); stroke-width: 1.6; }
+.fig-ruota { fill: var(--linea); stroke: var(--contorno); stroke-width: 2.4; }
+.fig-raggio { stroke: var(--contorno); stroke-width: 1.4; }
+.fig-guida-carrello { stroke: var(--contorno); stroke-width: 2; stroke-dasharray: 7 3; }
+.fig-piastra { fill: var(--linea); stroke: var(--contorno); stroke-width: 1; }

@@ -1,0 +1,20 @@
+{
+  "name": "{{NOME}}",
+  "short_name": "{{NOME}}",
+  "description": "{{DESCRIZIONE}}",
+  "version": "{{VERSIONE}}",
+  "lang": "it",
+  "dir": "ltr",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#FFFFFF",
+  "icons": [
+    { "src": "icone/icona.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "icone/icona-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icone/icona-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icone/icona-maschera-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

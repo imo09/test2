@@ -1,0 +1,85 @@
+/* CIBO (src/62-cibo.js). Solo ruoli già definiti in 10-stile.css. */
+.cibo-esempi { display: flex; align-items: center; padding: 8px 16px; }
+.cibo-esempi .btn { margin-left: auto; flex: none; }
+
+/* elenchi di righe che si toccano: nome e dettaglio a sinistra, numero a destra */
+.cibo-elenco, .cibo-numeri { list-style: none; min-width: 0; }
+.cibo-elenco > li { border-bottom: 1px solid var(--linea); }
+.cibo-elenco > li:last-child { border-bottom: 0; }
+.cibo-riga, .cibo-giorno { display: flex; align-items: center; gap: 0 10px; width: 100%; min-height: 48px; padding: 6px 0; border: 0; background: none; color: var(--testo); text-align: left; }
+.cibo-riga { flex-wrap: wrap; }
+.cibo-riga > .ic, .oggi-apri > .ic, .oggi-adesso-c > .ic, .perc-voce > .ic { width: 22px; height: 22px; color: var(--testo-2); }
+.cibo-minuto > .ic { width: 15px; height: 15px; margin-right: 5px; vertical-align: -2px; }
+.cibo-riga-testo { flex: 1 1 7em; min-width: 0; display: grid; line-height: 1.3; }
+.cibo-minuto { color: var(--testo-2); font-size: .875rem; }
+.cibo-valore { flex: none; margin-left: auto; white-space: nowrap; font-size: .9375rem; font-variant-numeric: tabular-nums; }
+.cibo-nulla { padding: 12px 0; color: var(--testo-2); }
+.cibo-crea { display: grid; gap: 8px; }
+#cibo-trovati { display: grid; justify-items: start; }
+#cibo-trovati > ul { width: 100%; }
+
+/* settimana tipo: un giorno per riga, aperto uno solo */
+.cibo-giorno { container-type: inline-size; scroll-margin-top: 64px; }
+.cibo-giorno-nome { font-weight: 600; }
+.cibo-giorno-conto { display: flex; align-items: center; gap: 10px; }
+.cibo-stato { color: var(--testo); font-size: .875rem; white-space: nowrap; }
+.cibo-riga-testo b { font-weight: 600; }
+.cibo-una > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* la combo in un elenco: il nome e gli ingredienti, una riga ciascuno */
+.cibo-una > b { white-space: normal; }
+.cibo-sotto { display: flex; align-items: center; justify-content: space-between; }
+.cibo-sotto .i { margin: -6px -12px -6px 0; }
+.cibo-giorno .cibo-stato { flex: none; display: flex; justify-content: flex-end; min-width: 5.3em; }
+@container (max-width: 17.8em) {   /* tutti i giorni nello stesso modo: il nome sopra, i numeri sotto */
+  .cibo-giorno > .due { flex-direction: column; }
+  .cibo-giorno-conto { align-self: stretch; justify-content: space-between; }
+  .cibo-giorno .cibo-valore { margin: 0; }
+}
+.cibo-giorno > .ic { width: 20px; height: 20px; color: var(--testo-2); transition: transform .15s; }
+.cibo-giorno[aria-expanded="true"] > .ic { transform: rotate(180deg); }
+.cibo-giorno-corpo { margin-bottom: 12px; padding: 0 12px; border: 1px solid var(--linea); background: var(--rialzo); }
+.cibo-numeri { display: grid; grid-template-columns: repeat(auto-fit, minmax(5.1em, 1fr)); gap: 10px 8px; padding: 12px 0; border-top: 1px solid var(--linea); }
+.cibo-numeri li { display: grid; align-content: start; line-height: 1.3; }
+.cibo-numeri .cibo-stato { white-space: normal; }
+.cibo-numeri .oggi-stato { margin: 0; }
+.cibo-numeri .cibo-larga { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; margin: -10px -12px -12px 0; }
+
+.cibo-tipi .con-icona { flex-direction: column; gap: 1px; padding-block: 2px; font-size: .875rem; line-height: 1.2; }
+#cibo-reparto, #cibo-campo-reparto { font: inherit; }
+.cibo-filtri { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5em), 1fr)); gap: 8px; }
+#cibo-reparto { padding: 0 4px 0 8px; }
+.cibo-istruzione { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cibo-istruzione .cibo-riga { flex: 1 1 8em; width: auto; }
+.cibo-istruzione .btn { flex: none; margin: 4px 0; }
+.cibo-istruzione .cibo-riga { text-decoration: underline; text-decoration-color: var(--contorno); text-underline-offset: 4px; }
+
+/* dentro il foglio */
+.cibo-gruppo > * { min-width: 0; }
+.cibo-azioni { display: flex; flex-wrap: wrap; gap: 8px; }
+.cibo-coda { display: grid; gap: 8px; justify-items: start; padding-top: 12px; border-top: 1px solid var(--linea); }
+
+.cibo-campo, .cibo-gruppo { display: grid; align-content: start; min-width: 0; }
+.cibo-griglia { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5em), 1fr)); gap: 4px 12px; align-items: end; }
+.cibo-griglia .cibo-campo { align-self: start; }
+.cibo-griglia .etichetta { font-weight: 400; font-size: .9375rem; }
+/* ciò che serve di rado sta chiuso */
+.cibo-altro > summary { display: flex; align-items: center; gap: 10px; min-height: 48px; list-style: none; border-top: 1px solid var(--linea); }
+.cibo-altro > summary::-webkit-details-marker { display: none; }
+.cibo-altro > summary .cibo-minuto { flex: 1; text-align: right; }
+.cibo-altro > summary .ic { color: var(--testo-2); }
+.cibo-altro[open] > summary .ic { transform: rotate(180deg); }
+.cibo-avviso { color: var(--testo-2); }
+.cibo-ingrediente { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; padding: 4px 0; }
+.cibo-ingrediente .cibo-problemi { flex: 1 0 100%; }
+.cibo-dose { flex: none; display: flex; align-items: center; gap: 8px; margin-left: auto; }   /* quantità, unità e cestino restano insieme */
+.cibo-dose .bi { color: var(--testo-2); }
+.cibo-dose .casella { flex: none; width: 4.5em; padding: 0 8px; }
+.cibo-grammi { text-align: right; }
+.cibo-totale { display: flex; flex-wrap: wrap; column-gap: 12px; align-items: baseline; }
+.cibo-totale .cibo-minuto { flex-basis: 100%; }
+.cibo-voci li { display: grid; padding: 8px 0; line-height: 1.3; }
+.cibo-scarto { color: var(--no); }
+.cibo-testo { padding: 10px 12px; font: .875rem/1.4 var(--carattere); resize: vertical; }
+@media (max-width: 389px) { .cibo-tipi { gap: 1px; } .cibo-tipi button { padding: 0 1px; font-size: .8125rem; } }   /* i cinque tipi su una riga anche a 360 px */
+@media (max-width: 359px) {   /* sotto i 360 px: tipi su due righe ordinate */
+  .cibo-tipi button { flex-basis: 30%; min-width: max-content; }
+}

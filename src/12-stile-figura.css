@@ -1,0 +1,47 @@
+/* FIGURA ANIMATA (src/26-figura.js): arti pieni, busto a solo contorno, snodi a vista, attrezzi pieni; il rosso solo dove qualcosa è sbagliato. I ruoli fig- sono in 10-stile.css e non seguono gli ambienti. */
+.figura { display: grid; gap: 4px; min-width: 0; }
+.figura-svg { display: block; width: 100%; height: auto; max-height: min(56vh, 420px); }
+.figura-esito { display: flex; align-items: center; gap: 8px; min-height: 24px; font-size: .9375rem; font-weight: 600; color: var(--ok); }
+.figura[data-esito="errore"] .figura-esito { color: var(--no); }
+.figura-segno { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: square; }
+.figura-fase { font-size: .875rem; color: var(--testo-2); text-align: center; }
+.figura-vista { margin-left: auto; flex: none; font-size: .875rem; font-weight: 400; color: var(--testo-2); }
+.figura-guasto { color: var(--testo-2); }
+
+.fig-arto { fill: var(--fig-arto); stroke: var(--carta); stroke-width: .9; }
+.fig-busto, .fig-testa, .fig-collo { fill: var(--fig-busto); stroke: var(--fig-bordo); stroke-width: 1.6; stroke-linejoin: round; }
+.fig-snodo { fill: var(--carta); }
+.fig-pavimento { stroke: var(--contorno); stroke-width: 1.4; }
+.fig-appoggio { fill: var(--contorno); }
+.fig-struttura { stroke: var(--contorno); stroke-width: 4; }
+.fig-telaio { fill: none; stroke: var(--contorno); stroke-width: 4; stroke-linejoin: round; }
+.fig-nascosto { fill: none; stroke: var(--contorno); stroke-width: .8; }
+.fig-palmo { fill: var(--linea); }
+.fig-carrucola { fill: none; stroke: var(--contorno); stroke-width: 2; }
+.fig-cavo { stroke: var(--contorno); stroke-width: 1; }
+.fig-attrezzo { fill: var(--fig-attrezzo); stroke: var(--carta); stroke-width: .7; }
+.fig-manico, .fig-barra { stroke: var(--fig-attrezzo); stroke-width: 3; }
+.fig-disco { fill: none; stroke: var(--fig-attrezzo); stroke-width: 4; }
+.fig-guida { stroke: var(--contorno); stroke-width: .8; stroke-dasharray: 1.5 3; }
+.fig-freccia { fill: none; stroke: var(--ok); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* la mano ingrandita sulla sbarra */
+.fig-riquadro { fill: var(--carta); stroke-width: 1.4; }
+.fig-riquadro.fig-si, .fig-segno-si { stroke: var(--ok); }
+.fig-riquadro.fig-no, .fig-segno-no { stroke: var(--no); }
+.fig-segno-si, .fig-segno-no { fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.fig-mano { fill: var(--fig-arto); stroke: var(--carta); stroke-width: .8; }
+.fig-nocca { fill: var(--carta); }
+.fig-nocca-riga { stroke: var(--carta); stroke-width: .8; }
+.fig-scritta { fill: var(--testo); font-size: 8.5px; font-weight: 600; text-anchor: middle; }
+
+/* errore: il tratto sbagliato è pieno e ha un secondo bordo tutto attorno (l'alone); la posa giusta resta tratteggiata. Si legge anche senza colore. */
+.fig-arto.fig-evid { fill: var(--no); }
+.fig-alone { fill: var(--no); }
+.fig-busto.fig-evid, .fig-testa.fig-evid { stroke: var(--no); stroke-width: 3; }
+.fig-attrezzo.fig-evid { fill: var(--no); }
+.fig-disco.fig-evid { stroke: var(--no); }
+.fig-tratto-evid { fill: none; stroke: var(--no); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.fig-freccia-no { stroke: var(--no); }
+.fig-fantasma { fill: none; stroke: var(--testo-2); stroke-width: 1.3; stroke-dasharray: 3 2.4; stroke-linejoin: round; }
+.fig-orlo { fill: none; stroke: var(--carta); stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; }

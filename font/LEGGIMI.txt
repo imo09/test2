@@ -1,0 +1,6 @@
+Caratteri incorporati nella pagina, tutti con licenza SIL Open Font License 1.1 (testo in OFL.txt), nel solo sottoinsieme latino:
+- Epilogue 400, 600, 800 (The Epilogue Project Authors): tutta l'app
+- Young Serif 400 (The Young Serif Project Authors): titoli dell'ambiente madia
+- Overlock 900 (Dario Manuel Muhafara): titoli dell'ambiente maggese
+- Graduate 400 (Eduardo Tunni): titoli dell'ambiente ripresa
+- Sansita 700 (The Sansita Project Authors): titoli dell'ambiente smalto

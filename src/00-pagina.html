@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<!-- Nessuna risorsa dalla rete (Buona prassi B28): la pagina esegue solo il proprio codice, riconosciuto dall'impronta che la build scrive qui.
+     Le tre destinazioni di connect-src sono la deroga del punto 51 dei contratti: assistente e sincronizzazione, spenti finché non li si accende. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src {{CSP_SCRIPT}}; style-src {{CSP_STILE}}; font-src data:; img-src 'self' data: blob:; connect-src https://api.anthropic.com https://api.dropboxapi.com https://content.dropboxapi.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<title>{{NOME}}</title>
+<meta name="description" content="{{DESCRIZIONE}}">
+<meta name="theme-color" content="#FFFFFF">
+<meta name="color-scheme" content="light dark">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone/icona.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icone/icona-192.png">
+<!--STILE-->
+<script>
+/* PRIMA DEL PRIMO DISEGNO: tema e schermata di avvio (Regole R1 e R6, scheda S2).
+   Le due preferenze si leggono da una copia leggera in localStorage, scritta dall'app a ogni cambio:
+   così il tema giusto c'è dal primo istante e una schermata di avvio spenta non lampeggia. */
+
+/* Trasloco: l'app prima si chiamava in un altro modo, e le voci salvate portavano quel nome. Si copiano una volta sola, si rileggono, e solo se
+   sono arrivate intere la vecchia si toglie. Va fatto prima di leggere qualsiasi cosa. Se lo spazio non basta per due copie, la vecchia lascia il
+   posto alla nuova e, se nemmeno così riesce, torna dov'era. Una voce che c'è già con il nome nuovo non si tocca: per i dati ci pensa
+   unisciAvanzo (30-archivio.js), per le altre vale quella nuova; una copia messa da parte che trova il suo posto preso prova l'altro, e se sono
+   presi tutti e due resta con il nome di prima: le Impostazioni la mostrano lo stesso (datiDaParte, 30-archivio.js). */
+function trasloca(deposito, voci) {
+  voci.forEach(function (voce) {
+    var prima = 'tappa-' + voce, dopo = '{{NOME}}-' + voce, valore = null, scritto = false;
+    try {
+      valore = deposito.getItem(prima);
+      if (valore === null) return;
+      var occupato = deposito.getItem(dopo);
+      if (voce.indexOf('da-parte') === 0 && occupato !== null && occupato !== valore) {
+        dopo = '{{NOME}}-' + (voce === 'da-parte' ? 'da-parte-2' : 'da-parte');
+        occupato = deposito.getItem(dopo);
+      }
+      if (occupato !== null && occupato !== valore) {
+        if (voce !== 'dati' && voce.indexOf('da-parte') !== 0) deposito.removeItem(prima);
+        return;
+      }
+      try { deposito.setItem(dopo, valore); scritto = deposito.getItem(dopo) === valore; } catch (e) {}
+      if (scritto) { deposito.removeItem(prima); return; }
+      deposito.removeItem(prima);
+      try { deposito.setItem(dopo, valore); scritto = deposito.getItem(dopo) === valore; } catch (e) {}
+      if (!scritto) deposito.setItem(prima, valore);
+    } catch (e) {}
+  });
+}
+try { trasloca(localStorage, ['dati', 'da-parte', 'da-parte-2', 'ultima-copia', 'tema', 'avvio', 'assistente', 'dropbox']); } catch (e) {}
+try { trasloca(sessionStorage, ['bozze', 'visto', 'aggiornata']); } catch (e) {}
+
+/* Tema: "chiaro" o "scuro" se scelto, altrimenti quello del sistema. La usa anche l'app quando la scelta cambia:
+   applicaTema('scuro') la ricorda in memoria, così vale anche quando l'archivio non c'è o non scrive. */
+var temaScelto = null;
+try { temaScelto = localStorage.getItem('{{NOME}}-tema'); } catch (e) {}
+function applicaTema(nuovo) {
+  if (typeof nuovo === 'string') temaScelto = nuovo;
+  var scelto = temaScelto;
+  if (scelto !== 'chiaro' && scelto !== 'scuro') scelto = matchMedia('(prefers-color-scheme: dark)').matches ? 'scuro' : 'chiaro';
+  document.documentElement.dataset.tema = scelto;
+  var barra = document.querySelector('meta[name="theme-color"]');   /* la barra di sistema prende il colore del fondo */
+  if (barra) barra.content = getComputedStyle(document.documentElement).getPropertyValue('--fondo').trim();
+}
+
+(function () {
+  var radice = document.documentElement;
+  try {
+    applicaTema();
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { applicaTema(); });   /* segue il sistema anche ad app aperta */
+  } catch (e) {}
+
+  /* Schermata di avvio: "tempo" (predefinita), "tocco" oppure "no".
+     Freni: mai alla ricarica nella stessa sessione; "a tempo" mai con "riduci movimento".
+     Se qualcosa va storto la schermata resta nascosta: non può bloccare l'app. */
+  try {
+    var modo = localStorage.getItem('{{NOME}}-avvio');
+    if (modo !== 'tocco' && modo !== 'no') modo = 'tempo';
+    var giaVista = sessionStorage.getItem('{{NOME}}-visto') === '1';
+    sessionStorage.setItem('{{NOME}}-visto', '1');
+    if (giaVista || modo === 'no' || (modo === 'tempo' && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+
+    var orologio = 0;
+    var esci = function (evento) {
+      if (evento && evento.type === 'keydown') {
+        if (evento.key !== 'Enter' && evento.key !== ' ' && evento.key !== 'Escape') return;
+        evento.preventDefault();
+      }
+      clearTimeout(orologio);
+      removeEventListener('click', esci, true);
+      removeEventListener('keydown', esci, true);
+      radice.dataset.avvio = 'via';                                              /* dissolvenza breve */
+      setTimeout(function () { delete radice.dataset.avvio; }, 180);             /* poi sparisce del tutto */
+    };
+    addEventListener('click', esci, true);
+    addEventListener('keydown', esci, true);
+    if (modo === 'tempo') orologio = setTimeout(esci, 1600);
+    radice.dataset.avvio = modo;                                                  /* da qui la schermata si vede */
+  } catch (e) { delete radice.dataset.avvio; }
+})();
+</script>
+</head>
+<body>
+<header class="testata">
+  <div class="barra">
+    <a class="bi" id="indietro" href="#" aria-label="Indietro" hidden></a>
+    <svg class="marchio" id="marchio" viewBox="0 0 64 64" aria-hidden="true"><path d="M6 25H36V39H6ZM50 23A9 9 0 1 1 50 41A9 9 0 0 1 50 23Z"/></svg>
+    <h1 class="nome-app" id="titolo">{{NOME}}</h1>
+    <span id="fregio" aria-hidden="true" hidden></span>
+    <span id="azione"></span>
+    <a class="bi" id="ingranaggio" href="#impostazioni" aria-label="Impostazioni"></a>
+  </div>
+  <div id="striscia" role="alert"></div>
+</header>
+<main id="vista"></main>
+<nav id="barra-bassa" aria-label="Schermate" hidden></nav>
+<div id="avvisi" role="status" aria-live="polite"></div>
+<noscript><p class="senza-codice">Questa app ha bisogno di JavaScript per funzionare.</p></noscript>
+
+<!-- SCHERMATA DI AVVIO (Regole R1, R2, R7): marchio (una riga e un punto: scritto, fatto), nome, firma e versione. La mostra e la toglie il codice in testa alla pagina. -->
+<div id="avvio">
+  <svg class="marchio" viewBox="0 0 64 64" width="112" height="112" aria-hidden="true"><path class="marchio-riga" d="M6 25H36V39H6Z"/><path class="marchio-punto" d="M50 23A9 9 0 1 1 50 41A9 9 0 0 1 50 23Z"/></svg>
+  <span class="nome-app">{{NOME}}</span>
+  <button type="button" class="avvio-entra">Tocca per continuare</button>
+  <p class="avvio-piede"><span class="mono">versione {{VERSIONE}}</span><b>nautargo</b></p>
+</div>
+<!--CODICE-->
+</body>
+</html>

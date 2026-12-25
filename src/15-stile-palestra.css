@@ -1,0 +1,199 @@
+/* PALESTRA (64-palestra.js, 65-palestra-seduta.js): solo ruoli già definiti in 10-stile.css. Pensata per una mano: i comandi della seduta stanno in basso. */
+.pal-ok { color: var(--ok); }
+.pal-no { color: var(--no); }
+.pal-vuoto { display: grid; gap: 16px; justify-items: center; }
+.riquadro .pal-fonte { padding-top: 4px; color: var(--testo-2); font-size: .8125rem; line-height: 1.3; }
+.pal-cautela { padding-top: 4px; }
+.pal-cautela a { display: inline-flex; align-items: center; min-height: 44px; margin: -12px 0; color: var(--accento-testo); font-weight: 600; }
+
+/* schermata */
+.pal-risposta { gap: 6px; padding-bottom: 16px; }
+.pal-azioni { margin-top: 6px; }
+.pal-riga { display: block; }
+.pal-modello { display: grid; gap: 4px; padding-bottom: 12px; border-bottom: 1px solid var(--linea); }
+.pal-modello h3, .pal-teoria > h3, .pal-modulo h3, .pal-svolti h3 { font-size: 1rem; }
+.pal-modello .azioni { margin-top: 6px; }
+.pal-elenco li { display: block; }
+.pal-voce { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; width: 100%; min-height: 48px; padding: 4px 0; border: 0; background: none; color: var(--testo); text-align: left; text-decoration: none; }
+.pal-elenco .cresce { padding: 0; }
+.pal-voce > .cresce { flex: 1 1 8em; }
+.pal-fatte .pal-voce > .pal-valori { flex-basis: 5em; }
+.pal-voce:has(> .ic:last-child) { padding-right: 26px; }
+.pal-voce > .ic:last-child { position: absolute; right: 0; top: calc(50% - 9px); width: 18px; height: 18px; color: var(--testo-2); }   /* resta a destra anche quando la riga va su due livelli */
+.pal-voce .con-segno > .ic, .pal-voce > .ic:first-child, .pal-mod .con-segno > .ic { color: var(--testo-2); }
+.pal-stato { display: inline-flex; align-items: center; gap: 4px; flex: 0 1 auto; color: var(--testo-2); font-size: .875rem; }
+.pal-stato.pal-ok { color: var(--ok); }
+.pal-stato .ic, .pal-etichetta .ic { width: 16px; height: 16px; stroke-width: 2.6; }
+.pal-attesa { color: var(--testo-2); }
+
+/* carichi: ultimo e prossimo, su una riga se c'è posto, altrimenti su due */
+.pal-nome { display: block; }
+.pal-mod .pal-nome { display: flex; flex: 1 1 8em; font-weight: 600; }
+.pal-carichi { display: flex; flex-wrap: wrap; gap: 0 12px; font-size: .875rem; }
+.pal-voce > .ic:first-child { flex: none; width: 22px; height: 22px; }
+.pal-voce:has(> .ic:first-child) > .cresce { flex: 1 1 0; min-width: 0; }
+.pal-chiave { flex: 0 0 auto; min-width: 4.6em; font-size: .875rem; }
+.pal-destra { text-align: right; }
+.pal-carico { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 10px 16px; }
+.pal-carico-testi { flex: 1 1 9em; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9em), 1fr)); gap: 4px 12px; }
+.pal-carico-testi .pal-unita { grid-column: 1 / -1; }
+.pal-carico-testi .tenue { display: block; font-size: .875rem; }
+.pal-carico-testi .campo-testa { min-height: 0; margin: -8px 0; }
+.pal-carico > .btn { margin-left: auto; }
+.pal-carico-testi b { font-weight: 600; }
+.pal-avvertenza { display: flex; align-items: flex-start; gap: 6px; font-size: .9375rem; line-height: 1.35; }
+.pal-avvertenza .ic { flex: none; width: 18px; height: 18px; margin-top: 2px; color: var(--testo-2); }
+.pal-rapido .pal-voce { gap: 0 10px; }
+.pal-rapido b { font-weight: 600; }
+.pal-modulo.pal-rapidi { padding: 4px 0; gap: 12px; }
+.pal-rapidi .pal-tasto { width: 60px; min-height: 60px; }
+.pal-rapidi .pal-casella { min-height: 60px; font-size: 1.625rem; width: calc(5ch + 12px); }
+.pal-grafico { padding: 14px 0 6px; }
+.perc-disegno .pal-cima { stroke: var(--accento-testo); stroke-width: 15; }
+
+/* catalogo e modifica delle sedute */
+.pal-ricerca { display: grid; gap: 8px; }
+.pal-ricerca > .btn { justify-self: start; }
+.pal-filtri { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.6em), 1fr)); gap: 6px; }
+.pal-filtri.pal-gruppi { grid-template-columns: repeat(auto-fit, minmax(min(100%, 6em), 1fr)); }
+.pal-gruppi .pal-filtro { gap: 4px; padding: 4px 6px; font-size: .8125rem; }
+.pal-filtri[hidden] { display: none; }
+.pal-filtro { justify-content: flex-start; gap: 6px; min-height: 44px; padding: 4px 8px; font-size: .875rem; }
+.pal-filtro[aria-pressed="true"] { background: var(--accento); color: var(--su-accento); border-color: var(--accento-testo); }
+.pal-apri-attrezzi[aria-expanded="true"] .ic:last-child { transform: rotate(180deg); }
+.pal-riga-doppia { display: flex !important; align-items: center; gap: 4px; }
+.pal-riga-doppia > .pal-voce { flex: 1 1 0; min-width: 0; }
+.pal-riga-doppia > .bi { flex: none; color: var(--accento-testo); }
+.pal-nulla { padding: 12px 0; }
+.pal-mod { display: flex !important; flex-wrap: wrap; align-items: center; gap: 0 8px; padding: 6px 0; }
+.pal-mod-tasti { flex: none; display: flex; align-items: center; gap: 2px; margin-left: auto; }
+.pal-mod-tasti .bi:disabled { visibility: hidden; }
+.pal-mod-tasti .btn { padding: 0 10px; }
+
+/* scheda di un esercizio */
+.pal-testa { display: grid; gap: 2px; }
+.pal-testa h2 { font-size: 1.125rem; }
+.pal-riquadro { padding: 10px 16px 12px; display: grid; gap: 10px; scroll-margin-top: 64px; }
+.pal-figura .figura-svg { max-height: min(38vh, 360px); }
+.pal-figura .figura-fase { display: none; }   /* la fase la dice già la barra qui sotto */
+.pal-fasi { display: flex; flex-wrap: wrap; gap: 4px; }
+.pal-fasi > button:not(.btn) { flex: 1 1 auto; min-width: 60px; min-height: 44px; padding: 0 4px; border: 0; border-bottom: 3px solid var(--linea); background: none; color: var(--testo-2); font-size: .875rem; }
+.pal-fasi > button[aria-pressed="true"] { border-bottom-color: var(--accento-testo); color: var(--testo); font-weight: 600; }
+.pal-moto { padding: 0 10px; }
+.pal-moto .ic { width: 18px; height: 18px; }
+.pal-varianti { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5em), 1fr)); gap: 6px; }
+.pal-variante { display: flex; align-items: center; gap: 6px; min-height: 48px; padding: 4px 8px; border: var(--spessore) solid var(--contorno); background: var(--rialzo); font-size: .875rem; line-height: 1.2; text-align: left; }
+.pal-variante .ic, .pal-errore > .ic { width: 18px; height: 18px; stroke-width: 2.4; }
+.pal-variante[aria-pressed="true"] { border: 2px solid currentColor; padding: 3px 7px; font-weight: 600; }
+.pal-passi { list-style: none; margin-block: 0; padding: 0 16px; }
+.pal-passo { display: grid; gap: 8px; padding: 14px 0; border-bottom: 1px solid var(--linea); }
+.pal-passo:last-child { border-bottom: 0; }
+.pal-passo > div:empty { display: none; }
+.pal-passo-testa { display: grid; grid-template-columns: auto minmax(min-content, 1fr) auto; gap: 8px; align-items: center; }
+.pal-passo-testa h3 { font-size: 1rem; line-height: 1.25; }
+.pal-numero { font: 600 1.25rem/1 var(--carattere); color: var(--accento-testo); }
+.pal-errore-nome { display: block; font-size: .8125rem; }
+.pal-tipo { color: var(--testo-2); font-size: .8125rem; }
+.pal-errore { display: flex; align-items: flex-start; gap: 8px; width: 100%; min-height: 44px; padding: 8px 10px; border: 1px solid var(--linea); background: var(--rialzo); text-align: left; font-size: .9375rem; }
+.pal-errore > .ic, .pal-errore b { color: var(--no); }
+.pal-errore b { display: block; font-weight: 600; }
+.pal-errore-testo { display: block; }
+
+/* approfondimenti */
+.pal-fondo:empty { display: none; }
+.pal-senza { display: flex; flex-wrap: wrap; align-items: center; column-gap: 4px; }
+.pal-senza > span { flex: 1 1 200px; }
+.pal-teoria { padding: 14px 16px 4px; }
+.pal-richiudibile > summary { display: flex; align-items: center; gap: 8px; min-height: 44px; list-style: none; font-weight: 600; }
+.pal-richiudibile > summary::-webkit-details-marker { display: none; }
+.pal-richiudibile > summary .tenue { font-weight: 400; }
+.pal-richiudibile > summary .ic { width: 20px; height: 20px; color: var(--testo-2); transition: transform .15s; }
+.pal-richiudibile[open] > summary .ic { transform: rotate(180deg); }
+.pal-teoria .pal-richiudibile { border-top: 1px solid var(--linea); }
+.pal-dentro { display: grid; gap: 8px; padding-bottom: 12px; }
+.pal-foto { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.8em), 1fr)); gap: 8px; }
+.pal-scatto { display: grid; align-content: start; gap: 4px; min-height: 44px; padding: 6px; border: 1px solid var(--linea); background: var(--rialzo); font-size: .875rem; line-height: 1.25; text-align: left; }
+.pal-scatto img { width: 100%; height: 120px; object-fit: contain; }
+.pal-etichetta { display: inline-flex; align-items: center; gap: 4px; font-size: .875rem; font-weight: 600; }
+.pal-grande { display: block; width: 100%; max-height: 62vh; object-fit: contain; }
+
+/* seduta guidata: a 360 x 640 tutta la serie sta in una schermata, anche con il recupero in corso */
+#vista:has(> .pal-azione) { display: flex; flex-direction: column; gap: 8px; min-height: calc(100vh - 57px); min-height: calc(100dvh - 57px); padding: 4px 16px 0 !important; }
+.pal-guida { display: flex; align-items: center; gap: 4px; margin: 0 -8px; }
+.pal-guida .bi:disabled { visibility: hidden; }
+.pal-avanzamento { flex: 1; min-width: 0; display: grid; gap: 4px; text-align: center; }
+.pal-avanzamento h2 { font-size: 1.25rem; line-height: 1.2; }
+.pal-tacche { display: flex; gap: 4px; align-items: center; height: 8px; }
+.pal-tacche i { flex: 1; height: 4px; background: var(--linea); }
+.pal-tacche .pal-mezza { background: var(--contorno); }
+.pal-tacche .pal-piena { background: var(--ok); }
+.pal-tacche .pal-saltata { background: none; border-top: 4px dashed var(--contorno); }   /* saltato: tratteggiato, non è come uno da fare */
+.pal-tacche .pal-qui { height: 8px; box-shadow: 0 0 0 1px var(--testo); }
+.pal-insieme { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 12px; align-items: center; padding: 6px 16px; }
+.pal-insieme.pal-sola { grid-template-columns: minmax(0, 1fr); }
+.pal-mini { min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; }
+.pal-mini .figura-svg { height: 92px; }
+.pal-mini .figura-esito, .pal-mini .figura-fase { display: none; }   /* qui si vede solo l'esecuzione corretta, e il nome della fase sta nella scheda */
+.pal-obiettivo { display: grid; min-width: 0; }
+.pal-serie { font-size: 1.125rem; font-weight: 600; }
+.pal-proposta { display: flex; align-items: center; justify-content: space-between; }
+.pal-proposta span, .pal-proposta b { display: block; min-width: 0; }
+.pal-proposta b { font-weight: 600; }
+.pal-fatte { padding: 0 8px 0 16px; }
+.pal-valori { text-align: left; }
+.pal-modulo { display: grid; gap: 5px; padding: 8px 16px; }
+.pal-modulo-testa { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
+.pal-prima { color: var(--testo-2); font-size: .875rem; }
+.pal-uscite { justify-content: space-between; gap: 0 16px; }
+.pal-contatore { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.pal-contatore label { flex: 1 1 5.2em; min-width: min-content; font-weight: 600; line-height: 1.25; }
+.pal-sotto { display: block; color: var(--testo-2); font-size: .8125rem; font-weight: 400; }   /* che cosa si conta: kg per manubrio, per lato */
+.pal-contatore .errore { flex: 1 0 100%; margin: 0; }
+.pal-tasti { flex: none; display: flex; gap: 6px; margin-left: auto; }   /* meno, campo e più restano insieme */
+.pal-tasto { width: 56px; min-height: 48px; padding: 0; }
+.pal-tasto > .ic { width: 24px; height: 24px; }
+.pal-casella { width: calc(5ch + 10px); min-height: 48px; padding: 0 4px; font: 600 1.375rem/1 var(--carattere); text-align: center; }
+/* la barra d'azione sta in fondo, a portata di pollice, al posto della barra bassa */
+.pal-azione { position: sticky; bottom: 0; z-index: 4; display: grid; gap: 6px; margin: auto -16px 0; padding: 8px 16px calc(8px + env(safe-area-inset-bottom, 0px)); background: var(--fondo); border-top: var(--spessore) solid var(--testo); }
+.pal-grande-tasto { width: 100%; min-height: 52px; font-size: 1.125rem; }
+.pal-recupero > .ic { width: 20px; height: 20px; color: var(--testo-2); }
+.pal-recupero { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 48px; padding: 0 4px 0 12px; border: var(--spessore) solid var(--contorno); background: var(--carta); }
+.pal-recupero > * { white-space: nowrap; }
+.pal-recupero .btn { flex: none; margin-left: auto; border-color: transparent; background: none; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.pal-conto { font-size: 1.5rem; }
+.pal-recupero[data-stato="finito"] { border: 2px solid var(--ok); }
+.pal-finito { display: flex; align-items: center; gap: 8px; color: var(--ok); font-weight: 600; }
+.pal-lampo { animation: pal-lampo .5s 4 alternate; }
+@keyframes pal-lampo { to { background: var(--accento); } }
+body:has(.pal-azione) #avvisi { bottom: calc(136px + env(safe-area-inset-bottom, 0px)) !important; }   /* sopra la barra d'azione, che resta toccabile */
+
+/* caratteri grandi su schermo stretto: consegna su una riga, niente figura, e la barra d'azione viene dopo i campi invece di coprirli */
+.pal-stretta .pal-obiettivo { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
+.pal-stretta .pal-serie { font-size: 1rem; }
+.pal-stretta .pal-obiettivo > .tenue, .pal-stretta .pal-proposta .tenue { display: none; }   /* riserva e recupero si ritrovano nei loro campi */
+.pal-stretta .pal-proposta { flex: 0 1 auto; }
+.pal-azione.pal-sotto-ai-campi { position: static; margin-top: 0; }
+#azione { display: flex; }
+#azione .btn { padding: 4px 12px; margin: 0 6px 0 8px; }
+.pal-ritorno { justify-self: start; }
+
+/* riassunto */
+.pal-numeri { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; margin-top: 4px; }
+.pal-numeri > div { display: grid; }
+.pal-numeri .mono { font-size: 1.25rem; }
+.pal-svolti { padding: 0 16px; }
+.pal-svolti li { display: block; padding: 10px 0; }
+
+/* telefoni molto stretti: contatori, riserva e recupero restano su una riga */
+@media (max-width: 345px) {
+  .pal-modulo { padding: 8px 16px; }
+  .pal-modulo .segmenti { gap: 0; padding: 0; }
+  .pal-tasto { width: 48px; }
+  .pal-casella { width: calc(5ch + 6px); font-size: 1.1875rem; padding: 0; }
+  .pal-recupero { gap: 4px; padding-left: 8px; }
+  /* il recupero resta su una riga: orologio e cifre dicono già che cos'è */
+  .pal-recupero { flex-wrap: nowrap; }
+  .pal-recupero-nome { display: none; }
+}
+/* schermi molto bassi: la figura lascia il posto ai comandi */
+@media (max-height: 600px) { .pal-mini .figura-svg { height: 64px; } }

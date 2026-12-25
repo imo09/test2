@@ -1,0 +1,95 @@
+/* OGGI: la schermata di ogni giorno. Solo ruoli di colore, classi con il prefisso oggi-. */
+.oggi-risposta { padding: 10px 16px; display: grid; gap: 4px; }
+.oggi-risposta .btn { justify-self: start; }
+.oggi-conto { display: flex; align-items: center; justify-content: space-between; margin: -8px 0; min-height: 44px; }
+.oggi-conto .i { margin-right: -12px; }
+.oggi-cifra { font-size: 1.25rem; font-weight: 600; }
+.oggi-su { color: var(--testo-2); font-size: .9375rem; }
+.oggi-avviso { padding: 10px 16px; font-size: .9375rem; }
+.oggi-spiega { overflow-y: auto; }   /* con le fonti il testo può essere lungo: scorre lui */
+.oggi-spiega .oggi-fonti { font-size: .875rem; }
+
+/* barre a tratti: il giorno e le soglie */
+.oggi-barra { position: relative; height: 10px; border: var(--spessore) solid var(--contorno); background: var(--rialzo); overflow: hidden; }
+.oggi-barra span { position: absolute; top: 0; bottom: 0; }
+.oggi-fatto { background: var(--accento); }
+.oggi-resto, .oggi-fascia { background: var(--linea); }
+.oggi-meta { width: 2px; background: var(--testo); }
+.oggi-soglie .oggi-fatto { top: 2px; bottom: 2px; }
+
+.oggi-nota { display: flex; align-items: center; flex-wrap: wrap; column-gap: 12px; padding: 0 4px; margin: -8px 0; color: var(--testo-2); font-size: .875rem; }
+.oggi-nota > span { flex: 1 1 180px; }
+.oggi-risposta .oggi-nota { padding: 0; margin: -6px 0; }
+.oggi-risposta .oggi-nota > span { flex: 1 1 auto; }
+
+/* i sette giorni: a 320 px sette bersagli da 44 stanno solo uscendo dal margine della pagina */
+.oggi-testa { display: flex; align-items: center; min-height: 44px; margin: -6px -10px 0; }
+.oggi-testa h2 { min-width: min-content; font-size: min(1rem, 5.4vw); line-height: 1.2; }
+.oggi-testa .btn { padding: 0 8px; }
+.oggi-striscia { display: grid; grid-template-columns: repeat(7, minmax(44px, 1fr)); margin: 0 -12px; container-type: inline-size; }
+.oggi-g { display: grid; justify-items: center; align-content: center; gap: 1px; min-width: 44px; min-height: 48px; padding: 0; border: var(--spessore) solid transparent; background: none; font-size: .8125rem; line-height: 1.2; color: var(--testo-2); }
+.oggi-data { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; column-gap: 3px; }
+@container (max-width: 18em) { .oggi-data { flex-direction: column; align-items: center; } }   /* la lettera sopra il numero, in tutti i giorni */
+.oggi-g b { font-size: 1rem; font-weight: 400; color: var(--testo); }
+.oggi-g .ic { height: 16px; }
+.oggi-segno { min-height: 16px; }
+.oggi-g .ic { width: 16px; stroke-width: 2.4; }
+.oggi-adesso b { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.oggi-g[aria-pressed="true"] { background: var(--accento); border-color: var(--accento-testo); color: var(--su-accento); }
+.oggi-g[aria-pressed="true"] b { color: var(--su-accento); font-weight: 600; }
+
+/* testate dei blocchi e righe dei pasti: basse, così i cinque pasti si vedono senza scorrere anche a 360 x 640 */
+.oggi-titolo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 48px; padding: 2px 16px; }
+.oggi-titolo h2 { font-size: 1rem; }
+.oggi-due { flex: 1 1 9em; min-width: 0; display: grid; padding: 8px 0; }
+.oggi-nome { display: flex; align-items: center; }
+.oggi-nome .i { margin: -10px 0; }
+.oggi-seduta { margin: 0 16px 14px; }
+.oggi-elenco { list-style: none; min-width: 0; }
+.oggi-pasto { display: flex; align-items: center; border-top: 1px solid var(--linea); padding-right: 8px; }
+.oggi-pasto:first-child { border-top: 0; }
+.oggi-nome > .ic { width: 20px; height: 20px; margin-right: 8px; color: var(--testo-2); }
+.oggi-apri { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; min-height: 48px; padding: 3px 2px 3px 16px; border: 0; background: none; text-align: left; }
+a.oggi-apri { padding-right: 8px; color: inherit; text-decoration: none; }
+a.oggi-apri > .ic:last-child { width: 18px; height: 18px; }
+.oggi-una { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* un pasto a modo mio può avere molti alimenti: una riga, il resto nel foglio */
+.oggi-apri .cibo-riga-testo { line-height: 1.25; }
+.oggi-apri .oggi-ingredienti { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.oggi-ingredienti { display: none; }
+@media (min-height: 760px) { .oggi-ingredienti { display: block; } .oggi-apri { padding-block: 7px; } }
+.oggi-tondo { flex: none; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; background: none; }
+.oggi-tondo > span { display: grid; place-items: center; width: 34px; height: 34px; border: var(--spessore) solid var(--contorno); border-radius: 50%; background: var(--rialzo); }
+.oggi-tondo[aria-pressed="true"] > span { background: var(--accento); border-color: var(--accento-testo); color: var(--su-accento); }
+
+/* soglie */
+.oggi-soglie { list-style: none; display: grid; gap: 12px; }
+.oggi-soglie .oggi-barra { height: 12px; margin-top: 4px; }
+.oggi-soglia-testa { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; }
+.oggi-soglia-testa b { font-weight: 600; }
+.oggi-stato { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; font-size: .875rem; }
+.oggi-stato .ic { width: 16px; height: 16px; stroke-width: 2.4; }
+.oggi-stato[data-stato="dentro"], .oggi-stato[data-stato="quasi"] { color: var(--ok); }
+.oggi-stato[data-stato="sopra"] { color: var(--no); }   /* il rosso è solo per ciò che sfora davvero; "un po' alto" resta nero, con la sua freccia */
+
+.oggi-soglie-testa { display: flex; align-items: center; justify-content: space-between; margin: -8px 0; }
+.oggi-soglie-testa .i { margin-right: -12px; }
+
+/* il foglio del pasto: le righe delle combo sono quelle di Cibo */
+.oggi-adesso-c { display: flex; align-items: center; gap: 10px; }
+#oggi-altra { font-size: 1rem; }
+#oggi-altra:focus { outline: none; }
+.oggi-altre { justify-self: start; }
+.oggi-scelte { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8em), 1fr)); gap: 8px; }
+.oggi-scelte .btn { padding: 4px 6px; line-height: 1.2; }
+.oggi-voce { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 0; }
+.foglio-corpo .oggi-elenco li { border-bottom: 1px solid var(--linea); }
+.oggi-voce .casella { text-align: right; }
+.oggi-unita { flex: none; min-width: 2.2em; font-size: .875rem; color: var(--testo-2); }
+.oggi-voce .bi { color: var(--testo-2); margin-right: -8px; }
+.oggi-ancora { padding: 8px 0; }
+.oggi-aggiunta:empty { display: none; }
+.oggi-aggiunta { display: grid; gap: 8px; }
+.oggi-coppia { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5em), 1fr)); gap: 12px; }
+.oggi-fondo { flex: 1 1 100%; }
+.oggi-somma { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; }
+.oggi-somma b { font-size: 1.125rem; font-weight: 600; }

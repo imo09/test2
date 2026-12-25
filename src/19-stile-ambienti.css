@@ -1,0 +1,36 @@
+/* AMBIENTI (docs/interfaccia.md, sezione G): una scheda può prendere accento, carattere dei titoli e fregio di un'altra identità. Niente altro.
+   L'attributo data-ambiente sta solo sulla pagina, sul titolo e sul fregio (53-ambienti.js): barra in basso, fogli, avvisi e figura restano di base.
+   I colori sono scelti per i fondi delle identità di partenza: su quelli di base, bianco e nero, il contrasto lo misura prove/contrasti.test.mjs. */
+@font-face { font-family: "Young Serif"; font-weight: 400; font-display: swap; src: url(font/YoungSerif-400.woff2) format("woff2"); }
+@font-face { font-family: "Overlock"; font-weight: 900; font-display: swap; src: url(font/Overlock-900.woff2) format("woff2"); size-adjust: 108%; }
+@font-face { font-family: "Graduate"; font-weight: 400; font-display: swap; src: url(font/Graduate-400.woff2) format("woff2"); }
+@font-face { font-family: "Sansita"; font-weight: 700; font-display: swap; src: url(font/Sansita-700.woff2) format("woff2"); }
+
+[data-ambiente="madia"] { --accento: #C22F1D; --su-accento: #FFF9E8; --accento-testo: #B02715; --titoli: "Young Serif", Georgia, serif; --peso-titoli: 400; }
+:root[data-tema="scuro"] [data-ambiente="madia"] { --accento: #FF8467; --su-accento: #2A1411; --accento-testo: #FF8F74; }
+[data-ambiente="maggese"] { --accento: #3F6420; --su-accento: #F3F5E2; --accento-testo: #3A5C1D; --titoli: "Overlock", "Gill Sans", "Trebuchet MS", sans-serif; --peso-titoli: 900; }
+:root[data-tema="scuro"] [data-ambiente="maggese"] { --accento: #B5D16B; --su-accento: #1B200F; --accento-testo: #B5D16B; }
+[data-ambiente="ripresa"] { --accento: #7B1530; --su-accento: #FFFFFF; --accento-testo: #7B1530; --titoli: "Graduate", Rockwell, "Courier New", serif; --peso-titoli: 400; }
+:root[data-tema="scuro"] [data-ambiente="ripresa"] { --accento: #F08FA3; --su-accento: #1C1A1D; --accento-testo: #F08FA3; }
+[data-ambiente="smalto"] { --accento: #1738B0; --su-accento: #FFFFFF; --accento-testo: #1738B0; --titoli: "Sansita", Georgia, serif; --peso-titoli: 700; }
+:root[data-tema="scuro"] [data-ambiente="smalto"] { --accento: #FFCE47; --su-accento: #0A1640; --accento-testo: #FFCE47; }
+
+/* Madia e Ripresa hanno un accento rosso: lì il rosso è dei comandi, e un errore non lo usa. È nero (bianco nel tema scuro), con la sua icona o la parola "Errore"
+   e un bordo spesso attorno al campo: si riconosce dalla forma. La figura animata resta com'è. */
+:is([data-ambiente="madia"], [data-ambiente="ripresa"]) :is(.errore, .pal-no, .pal-errore > .ic, .pal-errore b, .cibo-scarto, .oggi-stato[data-stato="sopra"]) { color: var(--testo); }
+:is([data-ambiente="madia"], [data-ambiente="ripresa"]) :is(.errore:not(:empty):not(.cibo-avviso), .oggi-stato[data-stato="sopra"]) { font-weight: 600; }
+:is([data-ambiente="madia"], [data-ambiente="ripresa"]) .errore:not(:empty):not(.cibo-avviso)::before { content: "Errore: "; }
+:is([data-ambiente="madia"], [data-ambiente="ripresa"]) .casella[aria-invalid="true"] { border: 4px solid var(--testo); }
+
+/* il fregio: tre volte il marchio di quell'identità, piccolo, accanto al titolo della scheda */
+#fregio { flex: none; margin: 0 6px 0 8px; color: var(--accento-testo); }
+#fregio svg { display: block; width: 54px; height: 18px; fill: currentColor; }
+
+/* la scelta, in Impostazioni: il nome della scheda e i suoi ambienti, su una riga se c'è posto */
+.ambienti-scelte { display: grid; gap: 8px; }
+.ambienti-scelte > div { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.ambienti-scelte .etichetta { flex: 0 0 5em; font-weight: 400; }
+.ambienti-scelte .segmenti { flex: 1 1 12em; }
+.ambienti-scelte .segmenti button { flex: 1 1 0; min-width: max-content; padding: 4px 6px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+/* il campione: due lettere con l'accento e il carattere dei titoli di quell'ambiente */
+.ambienti-campione { display: grid; place-items: center; min-width: 2.1em; min-height: 1.9em; padding: 0 5px; border: var(--spessore) solid var(--su-accento); background: var(--accento); color: var(--su-accento); font: var(--peso-titoli) 1rem/1 var(--titoli); }

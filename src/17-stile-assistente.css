@@ -1,0 +1,31 @@
+/* ASSISTENTE (src/68-assistente.js). Solo ruoli già definiti in 10-stile.css. */
+.ass-scelte { display: flex; flex-wrap: wrap; gap: 8px; }
+.ass-scelte .btn { flex: 1 1 130px; padding: 0 10px; }
+.ass-testo { min-height: 72px; padding: 10px 12px; font: inherit; resize: vertical; }
+.ass-foto { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+.ass-foto:empty { display: none; }
+.ass-foto li { display: flex; align-items: center; min-width: 0; border: 1px solid var(--linea); background: var(--rialzo); overflow: hidden; }
+.ass-foto img { display: block; width: 64px; height: 64px; object-fit: cover; }
+.ass-foto span { min-width: 0; padding-left: 12px; overflow-wrap: anywhere; }
+.ass-foto .bi { color: var(--testo-2); }
+
+/* una voce stimata: nome e kcal a sinistra, i grammi e il cestino a destra */
+.ass-voci { list-style: none; min-width: 0; }
+.ass-voci li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding: 6px 0; border-bottom: 1px solid var(--linea); }
+.ass-voci li:last-child { border-bottom: 0; }
+.ass-voci li > .cibo-riga-testo { flex: 1 1 9em; }
+.ass-dose { flex: none; display: flex; align-items: center; gap: 6px; margin-left: auto; }   /* grammi, unità e cestino restano insieme */
+.ass-voci .casella { width: 4.5em; padding: 0 8px; text-align: right; }
+.ass-voci .bi { color: var(--testo-2); margin-right: -8px; }
+.ass-voci b { font-weight: 600; overflow-wrap: anywhere; }
+.ass-fondo { flex: 1 1 100%; }
+.ass-somma { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; }
+.ass-somma b { font-size: 1.125rem; font-weight: 600; }
+.ass-attesa { display: flex; align-items: center; gap: 12px; min-height: 56px; }
+.ass-attesa .ic { flex: none; color: var(--accento-testo); }
+@media (prefers-reduced-motion: no-preference) { .ass-attesa .ic { animation: ass-gira 2.4s linear infinite; } }
+@keyframes ass-gira { to { transform: rotate(360deg); } }
+.ass-uso { list-style: none; color: var(--testo-2); font-size: .875rem; }
+select.ass-modello { font: inherit; }
+.ass-guide { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.ass-stacca { margin-top: 8px; }
